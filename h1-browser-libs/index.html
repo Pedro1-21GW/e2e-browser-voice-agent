@@ -561,18 +561,42 @@ function startSpeaker(id, onAudible) {
     const ac = new AbortController();
     activeSpeakerCancel = () => ac.abort();
     const voice = tts.voices.length ? $("voice-select").value : undefined;
-    let buf = "", chain = Promise.resolve(), closed;
+    // Pre-buffer 3 × 80 ms chunks (~240 ms) before starting playback so micro-jitter never causes audible cuts.
+    const PREBUF_CHUNKS = 3;
+    let buf = "", chain = Promise.resolve(), closed, firstDoneResolve, firstScheduled = false;
+    let started = false, prebuf = [];
     const finished = new Promise((r) => (closed = r));
+    const firstDone = new Promise((r) => (firstDoneResolve = r));
+    const flushPrebuf = () => {
+      for (const chunk of prebuf) onAudible(playChunk(chunk, tts.sampleRate));
+      prebuf.length = 0;
+      started = true;
+    };
     const say = (text) => {
       text = text.trim();
       if (!text || id !== turn || ac.signal.aborted) return;
+      const isFirst = !firstScheduled;
+      firstScheduled = true;
       const stream = tts.phonon.stream(text, { voice, signal: ac.signal });
       chain = chain.then(async () => {
-        for await (const pcm of stream) {
-          if (id !== turn || ac.signal.aborted) { stream.cancel(); break; }
-          onAudible(playChunk(pcm, tts.sampleRate));
+        try {
+          for await (const pcm of stream) {
+            if (id !== turn || ac.signal.aborted) { stream.cancel(); break; }
+            if (!started) {
+              prebuf.push(pcm);
+              if (prebuf.length >= PREBUF_CHUNKS) flushPrebuf();
+            } else {
+              onAudible(playChunk(pcm, tts.sampleRate));
+            }
+          }
+          if (!started && prebuf.length && id === turn && !ac.signal.aborted) flushPrebuf();
+        } finally {
+          if (isFirst) firstDoneResolve();
         }
-      }).catch((e) => { if (!ac.signal.aborted && id === turn) showError(e); });
+      }).catch((e) => {
+        if (isFirst) firstDoneResolve();
+        if (!ac.signal.aborted && id === turn) showError(e);
+      });
     };
     const push = (t) => {
       buf += t;
@@ -586,7 +610,8 @@ function startSpeaker(id, onAudible) {
     return {
       push,
       flush: () => { say(buf); buf = ""; },
-      close: () => { say(buf); buf = ""; closed(); },
+      close: () => { say(buf); buf = ""; if (!firstScheduled) firstDoneResolve(); closed(); },
+      firstDone,
       done: finished.then(() => chain),
     };
   }
@@ -628,14 +653,15 @@ function startSpeaker(id, onAudible) {
 }
 
 // ---------- audio output ----------
-let playCtx, playHead = 0;
+let playCtx, playHead = 0, playUnderruns = 0;
 const sources = new Set();
 function playChunk(samples, sampleRate) {
   const buf = playCtx.createBuffer(1, samples.length, sampleRate);
   buf.copyToChannel(samples, 0);
   const src = playCtx.createBufferSource();
   src.buffer = buf; src.connect(playCtx.destination);
-  const startAt = Math.max(playCtx.currentTime + 0.02, playHead);
+  if (playHead > 0 && playHead < playCtx.currentTime - 0.005) playUnderruns++;
+  const startAt = playHead > playCtx.currentTime ? playHead : playCtx.currentTime + 0.04;
   src.start(startAt);
   playHead = startAt + buf.duration;
   sources.add(src); src.onended = () => sources.delete(src);
@@ -644,7 +670,7 @@ function playChunk(samples, sampleRate) {
 function stopPlayback() {
   activeSpeakerCancel?.(); activeSpeakerCancel = null;
   for (const s of sources) { try { s.stop(); } catch {} }
-  sources.clear(); playHead = 0;
+  sources.clear(); playHead = 0; playUnderruns = 0;
   if (tts?.system) speechSynthesis.cancel();
 }
 const playbackDone = () => new Promise((r) => {
@@ -733,7 +759,7 @@ async function handleUtterance(wav, speechEndAt, endpointMs, asrPromise = null) 
           return;
         }
         // Long first sentence: send its first clause to the voice right away.
-        const minClauseWords = tts.phonon ? 4 : 5;
+        const minClauseWords = tts.phonon ? 6 : 5;
         if (firstSentenceAt == null && /[,;:]\s*$/.test(reply) && reply.trim().split(/\s+/).length >= minClauseWords) {
           firstSentenceAt = now();
           speaker.push(txt);
@@ -744,6 +770,7 @@ async function handleUtterance(wav, speechEndAt, endpointMs, asrPromise = null) 
         agentEl.textContent = reply;
         speaker.push(txt);
     };
+    playHead = 0; playUnderruns = 0;
     if (llm.h2) {
       // Our engine streams text pieces (one per token) and keeps the conversation's KV cache between turns, so it
       // gets a longer history (a sliding window would change the prompt's start and force a full recompute).
@@ -752,13 +779,16 @@ async function handleUtterance(wav, speechEndAt, endpointMs, asrPromise = null) 
       stopper = { interrupt: () => ac.abort() };
       let waited = false;
       const sharesGpuWithTts = llm.backend === "webgpu" && tts.device === "webgpu";
+      const sharesCpuWithTts = llm.backend === "cpu" && tts.device === "cpu";
       for await (const piece of llm.chat(msgs, { maxTokens: 120, signal: ac.signal })) {
         nTok++; onText(piece);
-        // Backpressure: if TTS shares the GPU (Kokoro WebGPU), let the voice have the GPU until it makes a sound.
-        // When TTS runs on the CPU (Phonon or system voice), both run in true parallel with zero contention.
-        if (!waited && firstSentenceAt != null && sharesGpuWithTts) {
-          waited = true; speaker.flush();   // the voice's sentence splitter holds text until it sees more, or a flush
-          await Promise.race([audible, new Promise((r) => setTimeout(r, 4000))]);
+        // Backpressure: if TTS shares the same processor as the LLM, pause the LLM once the first sentence is
+        // sent so TTS gets uncontested bandwidth (on CPU, let Phonon finish synthesizing sentence 1 while
+        // AudioContext plays it smoothly; on GPU, let Kokoro produce its first audio).
+        if (!waited && firstSentenceAt != null && (sharesGpuWithTts || sharesCpuWithTts)) {
+          waited = true; speaker.flush();
+          const gate = sharesCpuWithTts && speaker.firstDone ? speaker.firstDone : audible;
+          await Promise.race([gate, new Promise((r) => setTimeout(r, 4000))]);
         }
       }
     } else {
@@ -781,6 +811,7 @@ async function handleUtterance(wav, speechEndAt, endpointMs, asrPromise = null) 
       llmFirstSentenceMs: firstSentenceAt - llmStart,
       llmTokS: nTok > 1 && firstTokAt ? (nTok - 1) / ((llmEnd - firstTokAt) / 1000) : null,
       ttsFirstMs: m.ttsReadyAt ? m.ttsReadyAt - firstSentenceAt : null,
+      ttsUnderruns: playUnderruns,
       v2vMs: firstAudioAt ? firstAudioAt - speechEndAt : null,
     });
     if (id === turn) { results.push(m); renderLatency(m); }

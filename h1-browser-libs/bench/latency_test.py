@@ -22,7 +22,7 @@ if VERSION:
     URL += ("&" if "?" in URL else "?") + "profile=" + VERSION
 CLIPS = ["samples/test.wav", "samples/short.wav"] + ([] if NOGPU else ["samples/test.wav", "samples/short.wav"])
 KEYS = ["audioMs", "endpointMs", "asrMs", "asrWaitMs", "asrEncMs", "asrDecMs",
-        "llmTtftMs", "llmFirstSentenceMs", "llmTokS", "ttsFirstMs", "v2vMs"]
+        "llmTtftMs", "llmFirstSentenceMs", "llmTokS", "ttsFirstMs", "ttsUnderruns", "v2vMs"]
 
 args = ["--autoplay-policy=no-user-gesture-required"]
 if MIC:
