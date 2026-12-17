@@ -118,7 +118,7 @@
         <option value="normal">Normal (~830 MB, needs a GPU)</option>
         <option value="lite">Lite (~290 MB, needs a GPU, English)</option>
         <option value="superlite">Super-lite (~170 MB, CPU only, English)</option>
-        <option value="h2">Experimental · Hypo 2 engine, GPU (~970 MB): our own LLM engine</option>
+        <option value="h2">Experimental · Hypo 2 engine, GPU (~700 MB): our own LLM + Phonon streaming TTS</option>
         <option value="h2cpu">Experimental · Hypo 2 engine, CPU only (~460 MB, English): our own LLM engine</option>
       </select>
     </label>
@@ -127,6 +127,13 @@
         <option value="lfm2-350m">LFM2 350M (293 MB)</option>
         <option value="lfm2-700m">LFM2 700M (559 MB)</option>
         <option value="qwen25-05b">Qwen2.5 0.5B Instruct (786 MB)</option>
+      </select>
+    </label>
+    <label class="opt" id="tts-opt">Voice engine
+      <select id="tts-select">
+        <option value="phonon">Phonon 31M (streaming · ~65 MB, CPU)</option>
+        <option value="kokoro">Kokoro 82M (~325 MB, GPU)</option>
+        <option value="system">Built-in voice (0 MB)</option>
       </select>
     </label>
     <label class="opt" id="voice-opt">Voice
@@ -221,10 +228,16 @@ const PROFILES = {
   lite: { asr: "moonshine", llm: "lfm25-350m", tts: "system", mb: 290, maxSentences: 2 },
   superlite: { asr: "moonshine", llm: "smollm2-135m", tts: "system", mb: 170, maxSentences: 2 },
   // Hypothesis 2: the language model runs on the inference engine written in this repo (own WebGPU kernels, or C
-  // compiled to WebAssembly SIMD with threads), reading a 4-bit GGUF file. The other stages stay as above.
-  h2: { asr: "parakeet", llm: "h2", tts: "kokoro", mb: 970 },
+  // compiled to WebAssembly SIMD with threads), reading a 4-bit GGUF file. Phonon 31M streams speech on the CPU in
+  // 80 ms chunks so the GPU stays free for ASR + LLM.
+  h2: { asr: "parakeet", llm: "h2", tts: "phonon", mb: 700 },
   h2cpu: { asr: "moonshine", llm: "h2", tts: "system", mb: 460, cpu: true },
 };
+const PHONON_BASE = "https://cdn.jsdelivr.net/npm/phonon-tts@0.9.0/";
+const KOKORO_VOICES = [
+  ["af_heart", "Heart (US)"], ["af_bella", "Bella (US)"], ["am_michael", "Michael (US)"],
+  ["bf_emma", "Emma (UK)"], ["bm_george", "George (UK)"],
+];
 const H2_MODEL = params.get("h2model") || "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_0.gguf";
 const MOONSHINE = "onnx-community/moonshine-tiny-ONNX";   // English only; 8-bit: 28 MB
 let profile = PROFILES.normal;
@@ -366,15 +379,18 @@ async function transcribe(wav) {
   const D = outputs.dims[1], T = outputs.dims[2], len = Number(encoded_lengths.data[0]), e = outputs.data;
   const zeros = () => new ort.Tensor("float32", new Float32Array(2 * 640), [2, 1, 640]);
   const targetLen = new ort.Tensor("int32", Int32Array.of(1), [1]);
+  const frameBuf = new Float32Array(D), targetArr = new Int32Array(1);
+  const frameTensor = new ort.Tensor("float32", frameBuf, [1, D, 1]);
+  const targetTensor = new ort.Tensor("int32", targetArr, [1, 1]);
   let s1 = zeros(), s2 = zeros();
   const tokens = [];
   let t = 0, emitted = 0;
   while (t < len) {
-    const frame = new Float32Array(D);
-    for (let d = 0; d < D; d++) frame[d] = e[d * T + t];
+    for (let d = 0; d < D; d++) frameBuf[d] = e[d * T + t];
+    targetArr[0] = tokens.length ? tokens.at(-1) : BLANK;
     const r = await asr.dec.run({
-      encoder_outputs: new ort.Tensor("float32", frame, [1, D, 1]),
-      targets: new ort.Tensor("int32", Int32Array.of(tokens.length ? tokens.at(-1) : BLANK), [1, 1]),
+      encoder_outputs: frameTensor,
+      targets: targetTensor,
       target_length: targetLen, input_states_1: s1, input_states_2: s2,
     }, ["outputs", "output_states_1", "output_states_2"]);
     const o = r.outputs.data;
@@ -435,16 +451,25 @@ async function loadH2LLM(adapter) {
 }
 
 // ---------- text to speech ----------
-let tts, kokoro;
+let tts, kokoro, activeSpeakerCancel = null;
+function selectedTTS() {
+  const q = params.get("tts");
+  if (q === "phonon" || q === "kokoro" || q === "system") return q;
+  return $("tts-select").value || profile.tts;
+}
 async function loadTTS() {
-  if (profile.tts === "system" || params.get("tts") === "system") return useSystemVoice();
+  const kind = selectedTTS();
+  if (kind === "system") return useSystemVoice();
+  if (kind === "phonon") return loadPhonon();
   // Kokoro on the CPU is slower than real time on many laptops, so prefer the GPU.
-  // fp32 because 8-bit runs slower than fp32 in WebAssembly (and far slower on a GPU: 17 s for a 5 s sentence on a
-  // GTX 1050), and many GPUs lack fp16 shaders.
-  const hasGPU = navigator.gpu && await navigator.gpu.requestAdapter().catch(() => null);
-  const device = params.get("tts") || (hasGPU ? "webgpu" : "wasm");
-  const dtype = "fp32";
+  // Use fp16 on GPUs that support shader-f16 (halves memory & download), fp32 otherwise (8-bit is slower on GPU/WASM).
+  const adapter = navigator.gpu && await navigator.gpu.requestAdapter().catch(() => null);
+  const q = params.get("tts");
+  const device = (q === "wasm" || q === "webgpu") ? q : (adapter ? "webgpu" : "wasm");
+  const dtype = device === "webgpu" && adapter?.features.has("shader-f16") ? "fp16" : "fp32";
   $("st-tts").querySelector(".dev").textContent = device === "webgpu" ? "GPU" : "CPU";
+  $("tts-name").textContent = "Kokoro 82M";
+  $("tts-det").textContent = `${dtype} · ${dtype === "fp16" ? "~163 MB" : "325 MB"}`;
   // The unbundled build, so it runs on this page's Transformers.js and ONNX Runtime (see the import map).
   kokoro = await import("https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.js");
   const files = {};
@@ -458,7 +483,54 @@ async function loadTTS() {
       }
     },
   });
+  tts.device = device;
   return { device, dtype };
+}
+
+// Gradium Phonon 31M: causal transformer + 1-step flow matching + Mimi decoder in a Web Worker (~65 MB Q8 GGUF).
+// Streams 80 ms PCM chunks on the CPU via WebAssembly SIMD, leaving the GPU completely free for ASR + LLM.
+async function loadPhonon() {
+  const { PhononTTS } = await import(PHONON_BASE + "index.js");
+  // Browsers block cross-origin Worker URLs, so a tiny same-origin module blob imports the CDN worker.
+  const workerUrl = URL.createObjectURL(new Blob([`import "${PHONON_BASE}worker.js";`], { type: "text/javascript" }));
+  const device = params.get("ttsdev") || "cpu";
+  const threads = device === "cpu" ? Number(params.get("ttsthreads") || 1) : 1;
+  $("st-tts").querySelector(".dev").textContent = device === "webgpu" ? "GPU (Phonon)" : "CPU (Phonon)";
+  $("tts-name").textContent = "Phonon 31M";
+  $("tts-det").textContent = "q8 GGUF · ~65 MB · 80 ms streaming";
+  const files = {};
+  let inst;
+  try {
+    inst = await PhononTTS.load({
+      lang: "en",
+      quant: "q8",
+      device,
+      threads,
+      workerUrl,
+      wasmUrl: PHONON_BASE + "wasm/phonon_tts_bg.wasm",
+      simdWasmUrl: PHONON_BASE + "wasm/phonon_tts_simd_bg.wasm",
+      threadsWasmUrl: PHONON_BASE + "wasm-threads/phonon_tts_bg.wasm",
+      threadsSimdWasmUrl: PHONON_BASE + "wasm-threads/phonon_tts_simd_bg.wasm",
+      onProgress: ({ file, loaded, total }) => {
+        if (total) {
+          files[file] = [loaded, total];
+          const [a, b] = Object.values(files).reduce(([x, y], [l, t]) => [x + l, y + t], [0, 0]);
+          setStage("st-tts", { pct: a / b * 100, text: `downloading ${Math.round(a / 1e6)} / ${Math.round(b / 1e6)} MB` });
+        }
+      },
+    });
+  } finally {
+    URL.revokeObjectURL(workerUrl);
+  }
+  tts = { phonon: inst, sampleRate: inst.sampleRate, voices: inst.voices || [], device: inst.device };
+  if (tts.voices.length) {
+    $("voice-select").innerHTML = tts.voices.map((v) => `<option value="${v}">${v}</option>`).join("");
+    $("voice-opt").hidden = false;
+  } else {
+    $("voice-opt").hidden = true;
+  }
+  $("st-tts").querySelector(".dev").textContent = `${inst.device === "webgpu" ? "GPU" : "CPU"} (Phonon ${inst.threads}t)`;
+  return { device: `${inst.device} (phonon, ${inst.threads}t)`, dtype: "q8" };
 }
 
 // The device's own speech synthesis: nothing to download, and fast on any phone. Local voices are preferred,
@@ -473,7 +545,7 @@ async function useSystemVoice() {
   const score = (v) => (v.localService ? 4 : 0) + (/^en[-_]US/i.test(v.lang) ? 2 : /^en/i.test(v.lang) ? 1 : -9) +
     (/enhanced|premium|natural|samantha/i.test(v.name) ? 1 : 0);
   const voice = voices.slice().sort((a, b) => score(b) - score(a))[0] || null;
-  tts = { system: true, voice };
+  tts = { system: true, voice, device: "system" };
   $("st-tts").querySelector(".dev").textContent = "device";
   $("tts-name").textContent = "Built-in voice";
   $("tts-det").textContent = voice ? `${voice.name} · nothing to download` : "browser default · nothing to download";
@@ -485,7 +557,41 @@ function unlockSpeech() { if ("speechSynthesis" in self) speechSynthesis.speak(n
 
 // A speaker takes the reply text as the LLM streams it, and calls onAudible(time) when each piece starts playing.
 function startSpeaker(id, onAudible) {
+  if (tts.phonon) {
+    const ac = new AbortController();
+    activeSpeakerCancel = () => ac.abort();
+    const voice = tts.voices.length ? $("voice-select").value : undefined;
+    let buf = "", chain = Promise.resolve(), closed;
+    const finished = new Promise((r) => (closed = r));
+    const say = (text) => {
+      text = text.trim();
+      if (!text || id !== turn || ac.signal.aborted) return;
+      const stream = tts.phonon.stream(text, { voice, signal: ac.signal });
+      chain = chain.then(async () => {
+        for await (const pcm of stream) {
+          if (id !== turn || ac.signal.aborted) { stream.cancel(); break; }
+          onAudible(playChunk(pcm, tts.sampleRate));
+        }
+      }).catch((e) => { if (!ac.signal.aborted && id === turn) showError(e); });
+    };
+    const push = (t) => {
+      buf += t;
+      for (;;) {
+        const m = buf.match(/^([\s\S]*?[.!?])\s+(?=\S)/);
+        if (!m) break;
+        say(m[1]);
+        buf = buf.slice(m[0].length);
+      }
+    };
+    return {
+      push,
+      flush: () => { say(buf); buf = ""; },
+      close: () => { say(buf); buf = ""; closed(); },
+      done: finished.then(() => chain),
+    };
+  }
   if (!tts.system) {
+    activeSpeakerCancel = null;
     const splitter = new kokoro.TextSplitterStream();
     const done = (async () => {
       for await (const { audio } of tts.stream(splitter, { voice: $("voice-select").value })) {
@@ -495,6 +601,7 @@ function startSpeaker(id, onAudible) {
     })();
     return { push: (t) => splitter.push(t), flush: () => splitter.flush(), close: () => splitter.close(), done };
   }
+  activeSpeakerCancel = null;
   // Built-in voice: speak each finished sentence (or flushed clause) as its own utterance.
   let buf = "", last = Promise.resolve(), closed;
   const finished = new Promise((r) => (closed = r));
@@ -535,6 +642,7 @@ function playChunk(samples, sampleRate) {
   return now() + (startAt - playCtx.currentTime) * 1000;   // when it becomes audible, in performance.now() time
 }
 function stopPlayback() {
+  activeSpeakerCancel?.(); activeSpeakerCancel = null;
   for (const s of sources) { try { s.stop(); } catch {} }
   sources.clear(); playHead = 0;
   if (tts?.system) speechSynthesis.cancel();
@@ -617,9 +725,16 @@ async function handleUtterance(wav, speechEndAt, endpointMs, asrPromise = null) 
           reply = reply.slice(0, cut);
           capped = true; stopper.interrupt();
         }
-        if (firstSentenceAt == null && /[.!?](\s|$)/.test(reply)) firstSentenceAt = now();
+        if (firstSentenceAt == null && /[.!?](\s|$)/.test(reply) && !/\d\.$/.test(reply)) {
+          firstSentenceAt = now();
+          agentEl.textContent = reply;
+          speaker.push(txt);
+          speaker.flush();
+          return;
+        }
         // Long first sentence: send its first clause to the voice right away.
-        if (firstSentenceAt == null && /[,;:]\s*$/.test(reply) && reply.trim().split(/\s+/).length >= 5) {
+        const minClauseWords = tts.phonon ? 4 : 5;
+        if (firstSentenceAt == null && /[,;:]\s*$/.test(reply) && reply.trim().split(/\s+/).length >= minClauseWords) {
           firstSentenceAt = now();
           speaker.push(txt);
           speaker.flush();
@@ -636,12 +751,12 @@ async function handleUtterance(wav, speechEndAt, endpointMs, asrPromise = null) 
       const ac = new AbortController();
       stopper = { interrupt: () => ac.abort() };
       let waited = false;
+      const sharesGpuWithTts = llm.backend === "webgpu" && tts.device === "webgpu";
       for await (const piece of llm.chat(msgs, { maxTokens: 120, signal: ac.signal })) {
         nTok++; onText(piece);
-        // Backpressure: once the first sentence is with the voice, let the voice have the GPU until it makes a sound.
-        // The engine writes ~20× faster than speech, so pausing costs nothing audible, while competing for the GPU
-        // delayed Kokoro's first audio from ~0.9 s to ~2 s.
-        if (!waited && firstSentenceAt != null && !tts.system) {
+        // Backpressure: if TTS shares the GPU (Kokoro WebGPU), let the voice have the GPU until it makes a sound.
+        // When TTS runs on the CPU (Phonon or system voice), both run in true parallel with zero contention.
+        if (!waited && firstSentenceAt != null && sharesGpuWithTts) {
           waited = true; speaker.flush();   // the voice's sentence splitter holds text until it sees more, or a flush
           await Promise.race([audible, new Promise((r) => setTimeout(r, 4000))]);
         }
@@ -694,18 +809,22 @@ function renderLatency(m) {
 
 // ---------- microphone + voice activity detection ----------
 let micCtx, micStream, listening = false;
-let vadState, vadContext, speaking = false, silent = 0, voiced = 0, utter = [], preRoll = [], lastVoiceAt = 0, spec = null;
+let vadState, vadContext, vadInput, vadInputTensor, vadSrTensor, speaking = false, silent = 0, voiced = 0, utter = [], preRoll = [], lastVoiceAt = 0, spec = null;
 const SPEC_MS = Number(params.get("spec") ?? 160);   // pause length that triggers a speculative transcription
-const srTensor = () => new asr.vort.Tensor("int64", BigInt64Array.of(16000n), []);
 function resetVad() {
   vadState = new asr.vort.Tensor("float32", new Float32Array(2 * 128), [2, 1, 128]);
-  vadContext = new Float32Array(CTX); speaking = false; silent = 0; voiced = 0; utter = []; preRoll = []; spec = null;
+  vadContext = new Float32Array(CTX);
+  if (!vadInput) {
+    vadInput = new Float32Array(CTX + FRAME);
+    vadInputTensor = new asr.vort.Tensor("float32", vadInput, [1, CTX + FRAME]);
+    vadSrTensor = new asr.vort.Tensor("int64", BigInt64Array.of(16000n), []);
+  }
+  speaking = false; silent = 0; voiced = 0; utter = []; preRoll = []; spec = null;
 }
 async function vadProb(frame) {
-  const input = new Float32Array(CTX + FRAME);
-  input.set(vadContext); input.set(frame, CTX);
-  vadContext = frame.slice(FRAME - CTX);
-  const r = await asr.vad.run({ input: new asr.vort.Tensor("float32", input, [1, CTX + FRAME]), state: vadState, sr: srTensor() });
+  vadInput.set(vadContext); vadInput.set(frame, CTX);
+  vadContext.set(frame.subarray(FRAME - CTX));
+  const r = await asr.vad.run({ input: vadInputTensor, state: vadState, sr: vadSrTensor });
   vadState = r.stateN;
   return r.output.data[0];
 }
@@ -732,8 +851,17 @@ async function processFrame(frame) {
   // Speculative transcription: start on a short pause, keep it only if the pause becomes the end of the turn.
   if (SPEC_MS > 0 && !spec && voiced >= 6 && silent * FRAME_MS >= SPEC_MS) {
     const wav = toWav(utter.slice(0, utter.length - Math.max(0, silent - 4)));
-    spec = { wav, promise: transcribe(wav) };
-    spec.promise.catch(() => {});   // a discarded speculation must not surface as an unhandled rejection
+    const s = { wav, promise: transcribe(wav) };
+    spec = s;
+    // Once speculative ASR finishes during the silence wait, prefill our H2 LLM KV cache right away.
+    // If the user resumes speaking, llm.feed() automatically rolls back to the shared history prefix.
+    s.promise.then((r) => {
+      if (spec !== s || !llm?.h2 || !r?.text || busy) return;
+      const text = [carry?.text, r.text].filter(Boolean).join(" ");
+      if (!text) return;
+      const msgs = [{ role: "system", content: SYSTEM_PROMPT }, ...history.slice(-40), { role: "user", content: text }];
+      llm.prefill(msgs, { maxTokens: 120 }).catch(() => {});
+    }).catch(() => {});
   }
   if (silent * FRAME_MS >= ENDPOINT_MS) {
     const endpointMs = now() - lastVoiceAt;
@@ -799,7 +927,7 @@ async function runClip(url = "samples/test.wav") {
 
 // ---------- load + warm up ----------
 async function load() {
-  $("btn-load").disabled = true; $("llm-select").disabled = true; $("profile-select").disabled = true;
+  $("btn-load").disabled = true; $("llm-select").disabled = true; $("profile-select").disabled = true; $("tts-select").disabled = true;
   unlockSpeech();
   playCtx = new AudioContext();
   const t0 = now();
@@ -819,7 +947,8 @@ async function load() {
   resetVad(); await vadProb(new Float32Array(FRAME));
   if (llm.h2) { for await (const _ of llm.chat([{ role: "system", content: SYSTEM_PROMPT }, { role: "user", content: "Hi" }], { maxTokens: 4 })) { /* warm-up */ } }
   else await llm([{ role: "user", content: "Hi" }], { max_new_tokens: 4, do_sample: false });
-  if (!tts.system) await tts.generate("Hello there.", { voice: $("voice-select").value });
+  if (tts.phonon) { for await (const _ of tts.phonon.stream("Hello.")) { /* warm-up */ } }
+  else if (!tts.system) await tts.generate("Hello there.", { voice: $("voice-select").value });
   const warmMs = now() - w0;
 
   $("env-note").textContent = `Loaded in ${fmt(loadMs)}, warmed up in ${fmt(warmMs)} · ` +
@@ -835,13 +964,21 @@ async function load() {
 // ---------- version picker ----------
 // Default: Normal on a computer with WebGPU, Lite on a phone with WebGPU, Super-lite without WebGPU.
 // ?profile=normal|lite|superlite overrides it.
-function setProfile(key) {
+function setProfile(key, keepTts = false) {
   profile = PROFILES[key];
   $("profile-select").value = key;
   $("llm-opt").hidden = key !== "normal";
-  const system = profile.tts === "system";
-  $("voice-opt").hidden = system;
-  $("btn-load").textContent = `Load models (~${profile.mb} MB, cached after the first visit)`;
+  const qTts = params.get("tts");
+  const ttsKind = (qTts === "phonon" || qTts === "kokoro" || qTts === "system")
+    ? qTts : (keepTts ? $("tts-select").value : profile.tts);
+  $("tts-select").value = ttsKind;
+  const ttsMb = { phonon: 65, kokoro: 325, system: 0 };
+  const totalMb = Math.max(0, profile.mb - ttsMb[profile.tts] + ttsMb[ttsKind]);
+  $("voice-opt").hidden = ttsKind !== "kokoro";
+  if (ttsKind === "kokoro") {
+    $("voice-select").innerHTML = KOKORO_VOICES.map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
+  }
+  $("btn-load").textContent = `Load models (~${totalMb} MB, cached after the first visit)`;
   const small = profile.asr === "moonshine";
   $("asr-name").textContent = small ? "Moonshine tiny" : "Parakeet TDT 0.6B v3 (Redux)";
   $("asr-det").textContent = small ? "8-bit · 28 MB · English only" : "ternary encoder, 2-bit ONNX · 208 MB";
@@ -856,9 +993,10 @@ function setProfile(key) {
     $("llm-det").textContent = key === "superlite" ? `8-bit · ${m.mb} MB` : `4-bit · ~${m.mb} MB`;
     $("st-llm").querySelector(".dev").textContent = key === "superlite" ? "CPU" : "GPU";
   }
-  $("tts-name").textContent = system ? "Built-in voice" : "Kokoro 82M";
-  $("tts-det").textContent = system ? "the device's own voice · nothing to download" : "fp32 · 325 MB";
-  $("st-tts").querySelector(".dev").textContent = system ? "device" : "GPU";
+  $("tts-name").textContent = ttsKind === "system" ? "Built-in voice" : ttsKind === "phonon" ? "Phonon 31M" : "Kokoro 82M";
+  $("tts-det").textContent = ttsKind === "system" ? "the device's own voice · nothing to download"
+    : ttsKind === "phonon" ? "q8 GGUF · ~65 MB · 80 ms streaming" : "fp32/fp16 · 163–325 MB";
+  $("st-tts").querySelector(".dev").textContent = ttsKind === "system" ? "device" : ttsKind === "phonon" ? "CPU (Phonon)" : "GPU";
 }
 const adapterP = navigator.gpu ? navigator.gpu.requestAdapter().catch(() => null) : Promise.resolve(null);
 setProfile(PROFILES[params.get("profile")] ? params.get("profile") : "normal");
@@ -871,7 +1009,8 @@ adapterP.then((gpu) => {
   setProfile(!gpu ? "superlite" : phone ? "lite" : "normal");
 });
 $("profile-select").onchange = (e) => setProfile(e.target.value);
-$("llm-select").onchange = () => setProfile($("profile-select").value);
+$("llm-select").onchange = () => setProfile($("profile-select").value, true);
+$("tts-select").onchange = () => setProfile($("profile-select").value, true);
 
 $("btn-load").onclick = () => load().catch(showError);
 $("btn-talk").onclick = async () => {

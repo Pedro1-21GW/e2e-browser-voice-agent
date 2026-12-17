@@ -45,7 +45,7 @@
     <div class="card">
       <span class="tag wip">Hypo 2 · experiment in progress</span>
       <h3>Can we write the inference engine ourselves and still run it all in one HTML file?</h3>
-      <p>The language model now runs on an engine written for this project: hand-written WebGPU kernels (98 tokens/s) and C compiled to WebAssembly with SIMD and threads (28–33 tokens/s), 6× faster than the libraries on the same model and token-for-token identical to Hugging Face. With it, the voice agent answers in about 1 s on a laptop CPU alone, where Hypo 1 needed 12–18 s. Experimental: measured on one laptop.</p>
+      <p>The language model now runs on an engine written for this project: hand-written WebGPU kernels (98 tokens/s) and C compiled to WebAssembly with SIMD and threads (28–33 tokens/s), 6× faster than the libraries on the same model and token-for-token identical to Hugging Face. Paired with Phonon 31M streaming TTS on the CPU and speculative LLM prefill, the GPU agent answers in 0.5–1.2 s (0.6–0.8 s through the mic) and the CPU-only agent in ~1 s, where Hypo 1 needed 12–18 s. Experimental: measured on one laptop.</p>
       <div class="links"><a href="h2-own-inference-engine/m1-llm/">LLM lab →</a><a href="h1-browser-libs/?profile=h2cpu">Agent, CPU only →</a><a href="h1-browser-libs/?profile=h2">Agent, GPU →</a><a href="wiki/?doc=h2-own-inference-engine/wiki/Home.md">Hypo 2 wiki</a><a href="wiki/?doc=h2-own-inference-engine/README.md">Plan and log</a><a href="https://github.com/Pedro1-21GW/e2e-browser-voice-agent/tree/main/h2-own-inference-engine">Code</a></div>
     </div>
   </div>
