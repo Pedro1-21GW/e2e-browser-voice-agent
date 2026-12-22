@@ -23,6 +23,7 @@ answering out loud. Every page follows the same recipe (the Feynman method, writ
 | 7 | [Latency tricks](07-latency-tricks.md) | Why it answers in ~2 s instead of ~5 s |
 | 8 | [GPU kernels (H2)](08-gpu-kernels.md) | What does "writing our own engine" actually mean? |
 | H2 | [The Hypo 2 wiki](../h2-own-inference-engine/wiki/Home.md) | How our own engine runs the language model on the GPU and on the CPU |
+| TTS | [The TTS evaluation wiki](../research/tts-ptbr/wiki/Home.md) | Which small voices are good enough for Brazilian Portuguese, and can MOS estimators be trusted? |
 | – | [Glossary](glossary.md) | Every term in one line |
 
 ## The whole thing in one paragraph

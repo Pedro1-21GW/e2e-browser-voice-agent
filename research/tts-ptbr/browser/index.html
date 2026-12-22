@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket TTS PT-BR</title>
+<style>
+  :root { --bg: #fff; --fg: #1a1a1a; --muted: #666; --line: #ddd; --accent: #0b6bcb; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #141414; --fg: #eee; --muted: #999; --line: #333; --accent: #5aa9ff; } }
+  body { font: 15px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--fg); margin: 0 auto; max-width: 760px; padding: 16px; }
+  textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 8px; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; }
+  button, select { font: inherit; padding: 6px 12px; }
+  #log { white-space: pre-wrap; font: 13px ui-monospace, monospace; color: var(--muted); border-top: 1px solid var(--line); margin-top: 12px; padding-top: 8px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<h1>Pocket TTS, Brazilian Portuguese, in this tab</h1>
+<p>Kyutai's Portuguese Pocket TTS (100M, voice <i>rafael</i>) running on
+<a href="https://github.com/gradium-ai/xn-ptts">phonon-tts</a> (Rust → WebAssembly, or WebGPU). Nothing leaves the
+browser. Options: <code>?quant=q8|f32&amp;device=cpu|webgpu|auto&amp;threads=4</code>.</p>
+<textarea id="text" rows="3">Olá! Eu sou o seu assistente de voz. Como posso ajudar você hoje?</textarea>
+<p><button id="speak" disabled>Falar</button> <span id="status">carregando…</span></p>
+<audio id="audio" controls></audio>
+<div id="log"></div>
+<script type="module">
+import { PhononTTS, encodeWav } from './vendor/phonon-tts/index.js';
+
+const q = new URLSearchParams(location.search);
+const opt = { quant: q.get('quant') || 'q8', device: q.get('device') || 'cpu', threads: q.has('threads') ? +q.get('threads') : 'auto' };
+const log = (s) => { document.getElementById('log').textContent += s + '\n'; console.log(s); };
+const status = document.getElementById('status');
+const M = './models/pocket-pt/';
+
+const t0 = performance.now();
+const tts = await PhononTTS.load({
+  lang: 'pt', quant: opt.quant, device: opt.device, threads: opt.threads, cache: false,
+  model: { weights: { q8: M + 'model.q8.gguf', f32: M + 'model.safetensors' }, tokenizer: M + 'tokenizer.json',
+           config: M + 'config.json', voices: { rafael: M + 'embeddings/rafael.safetensors' }, defaultVoice: 'rafael' },
+});
+const loadS = (performance.now() - t0) / 1000;
+log(`loaded in ${loadS.toFixed(1)} s · device ${tts.device} (${tts.deviceReason}) · threads ${tts.threads} (${tts.threadsReason}) · quant ${opt.quant}`);
+
+// One sentence: audio, compute time, time to first audio.
+async function say(text, seed = 1) {
+  const start = performance.now();
+  const speech = tts.stream(text, { voice: 'rafael', seed });
+  const chunks = []; let first = null;
+  for await (const c of speech) { if (first === null) first = performance.now() - start; chunks.push(c); }
+  const gen = (performance.now() - start) / 1000;
+  const n = chunks.reduce((a, c) => a + c.length, 0), pcm = new Float32Array(n);
+  let o = 0; for (const c of chunks) { pcm.set(c, o); o += c.length; }
+  return { pcm, gen_s: gen, audio_s: n / tts.sampleRate, first_ms: first };
+}
+
+// For the evaluation script: synthesize a list, return WAVs as base64 with timings.
+window.runBatch = async (texts, seed = 1) => {
+  const out = [];
+  for (const text of texts) {
+    const r = await say(text, seed);
+    const buf = new Uint8Array(await encodeWav(r.pcm, tts.sampleRate).arrayBuffer());
+    let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+    out.push({ text, wav_b64: btoa(bin), gen_s: r.gen_s, audio_s: r.audio_s, first_ms: r.first_ms });
+    log(`${r.audio_s.toFixed(1)} s audio in ${r.gen_s.toFixed(2)} s (${(r.audio_s / r.gen_s).toFixed(2)}× real time), first audio ${r.first_ms?.toFixed(0)} ms`);
+  }
+  return out;
+};
+window.ttsInfo = { load_s: loadS, device: tts.device, threads: tts.threads, quant: opt.quant };
+
+const btn = document.getElementById('speak');
+btn.disabled = false; status.textContent = 'pronto';
+btn.onclick = async () => {
+  btn.disabled = true; status.textContent = 'gerando…';
+  const r = await say(document.getElementById('text').value);
+  const a = document.getElementById('audio'); a.src = URL.createObjectURL(encodeWav(r.pcm, tts.sampleRate)); a.play();
+  status.textContent = `${r.audio_s.toFixed(1)} s de áudio em ${r.gen_s.toFixed(2)} s (${(r.audio_s / r.gen_s).toFixed(2)}× tempo real), primeiro áudio em ${r.first_ms.toFixed(0)} ms`;
+  btn.disabled = false;
+};
+window.ttsReady = true;
+</script>
+</body>
+</html>

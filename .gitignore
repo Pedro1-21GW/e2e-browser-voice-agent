@@ -4,3 +4,12 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+research/tts-ptbr/out/
+
+research/tts-ptbr/out_prelim/
+research/tts-ptbr/out_pending/
+research/tts-ptbr/out16/
+research/tts-ptbr/ref/*.wav
+research/tts-ptbr/browser/vendor/
+research/tts-ptbr/browser/models/

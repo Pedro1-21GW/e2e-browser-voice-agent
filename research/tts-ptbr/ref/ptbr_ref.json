@@ -1,0 +1,19 @@
+{
+ "ovrl": 3.356040864665207,
+ "sig": 3.569029584249833,
+ "bak": 4.17601135311623,
+ "p808": 4.059075355529785,
+ "seconds": 11.045375,
+ "text": "Às vezes você percebe que o autor é um sádico, está terrível, o cara está exagerando, está pesando a mão, enfim. Aí eu não quero saber desse livro, eu quero saber dessa ruindade na literatura e o efeito que ela causa ali.",
+ "path": "podcasts_segmented_enhanced_vocos_16khz_flac/0/B/show_0BBnXh92q2g714qDLORDxD/0wUJ2LKoJfC585slrTsTku_b7093b0662f3290654704b8d4dbdc930fdac2dd5_2610.57_2641.25-0001.flac",
+ "sr": 16000,
+ "source": "freds0/TAGARELA (CC-BY-NC-SA-4.0), shard train-00000-of-01764.parquet",
+ "candidates": 80,
+ "top5_ovrl": [
+  3.356,
+  3.31,
+  3.289,
+  3.271,
+  3.27
+ ]
+}

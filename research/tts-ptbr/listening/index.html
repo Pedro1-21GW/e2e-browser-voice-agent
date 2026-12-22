@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste de escuta</title>
+<style>
+  :root { --bg: #fafaf8; --card: #fff; --fg: #1b1b1b; --muted: #666; --line: #ddd; --accent: #0b6bcb; --accent-fg: #fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #121212; --card: #1c1c1c; --fg: #eee; --muted: #9a9a9a; --line: #333; --accent: #5aa9ff; --accent-fg: #000; } }
+  * { box-sizing: border-box; }
+  body { font: 16px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--fg); margin: 0; padding: 16px; }
+  main { max-width: 640px; margin: 0 auto; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin: 12px 0; }
+  h1 { font-size: 1.4em; margin: 0 0 6px; } h2 { font-size: 1.1em; margin: 0 0 10px; }
+  .muted { color: var(--muted); font-size: 0.9em; }
+  label.opt { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; margin: 6px 0; cursor: pointer; }
+  label.opt:has(input:checked) { border-color: var(--accent); outline: 1px solid var(--accent); }
+  fieldset { border: 0; padding: 0; margin: 14px 0; } legend { font-weight: 600; margin-bottom: 4px; }
+  button { font: inherit; padding: 10px 18px; border-radius: 8px; border: 0; background: var(--accent); color: var(--accent-fg); cursor: pointer; }
+  button:disabled { opacity: 0.4; cursor: default; }
+  button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  audio { width: 100%; margin: 8px 0; }
+  select { font: inherit; padding: 6px; }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; } .bar > div { height: 100%; background: var(--accent); width: 0; }
+  .hidden { display: none; }
+  textarea { width: 100%; font: 12px ui-monospace, monospace; background: var(--bg); color: var(--fg); border: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<main>
+<section id="intro">
+  <h1>Teste de escuta: vozes sintéticas em português</h1>
+  <p>Você vai ouvir cerca de 75 frases curtas, algumas faladas por pessoas e outras geradas por computador, e dar uma
+  nota para cada uma. Leva uns 15 minutos. Use <b>fones de ouvido</b> num lugar silencioso, se puder.</p>
+  <p class="muted">É anônimo: guardamos só as notas e as respostas abaixo, para um estudo sobre síntese de voz em
+  português brasileiro. Você pode parar quando quiser; o progresso fica salvo neste navegador.</p>
+  <fieldset><legend>Português brasileiro é sua língua materna?</legend>
+    <label class="opt"><input type="radio" name="native" value="yes"> Sim</label>
+    <label class="opt"><input type="radio" name="native" value="no"> Não</label></fieldset>
+  <fieldset><legend>Em que estado você cresceu?</legend>
+    <select id="uf"><option value="">—</option></select></fieldset>
+  <fieldset><legend>Como você vai ouvir?</legend>
+    <label class="opt"><input type="radio" name="device" value="headphones"> Fones de ouvido</label>
+    <label class="opt"><input type="radio" name="device" value="speakers"> Alto-falantes do computador ou celular</label></fieldset>
+  <fieldset><legend>Faixa de idade</legend>
+    <select id="age"><option value="">prefiro não dizer</option><option>18–29</option><option>30–44</option><option>45–59</option><option>60+</option></select></fieldset>
+  <button id="start" disabled>Começar</button>
+</section>
+
+<section id="trial" class="hidden">
+  <div class="bar"><div id="progress"></div></div>
+  <p class="muted" id="count"></p>
+  <h2 id="phase"></h2>
+  <p class="muted">Ouça até o fim antes de responder. Pode ouvir de novo quantas vezes quiser.</p>
+  <audio id="player" controls preload="auto"></audio>
+  <fieldset><legend>Qual a qualidade desta fala?</legend>
+    <label class="opt"><input type="radio" name="mos" value="5"> 5 · Excelente</label>
+    <label class="opt"><input type="radio" name="mos" value="4"> 4 · Boa</label>
+    <label class="opt"><input type="radio" name="mos" value="3"> 3 · Razoável</label>
+    <label class="opt"><input type="radio" name="mos" value="2"> 2 · Pobre</label>
+    <label class="opt"><input type="radio" name="mos" value="1"> 1 · Ruim</label></fieldset>
+  <fieldset><legend>O sotaque parece</legend>
+    <label class="opt"><input type="radio" name="accent" value="br"> Brasileiro</label>
+    <label class="opt"><input type="radio" name="accent" value="pt"> De Portugal</label>
+    <label class="opt"><input type="radio" name="accent" value="other"> Outro / não sei dizer</label></fieldset>
+  <fieldset><legend>Deu para entender todas as palavras?</legend>
+    <label class="opt"><input type="radio" name="words" value="all"> Sim, todas</label>
+    <label class="opt"><input type="radio" name="words" value="most"> Quase todas</label>
+    <label class="opt"><input type="radio" name="words" value="few"> Não, várias se perderam</label></fieldset>
+  <button id="next" disabled>Próxima</button>
+</section>
+
+<section id="done" class="hidden">
+  <h1>Obrigado!</h1>
+  <p>Agora é só enviar o arquivo com suas respostas para quem te convidou para o teste.</p>
+  <p><button id="download">Baixar respostas</button> <button id="copy" class="secondary">Copiar</button></p>
+  <textarea id="json" rows="6" readonly></textarea>
+  <p class="muted"><button id="restart" class="secondary">Apagar e recomeçar</button></p>
+</section>
+</main>
+
+<script>
+const UF = "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
+const KEY = "tts-ptbr-listening-v1";
+const $ = (id) => document.getElementById(id);
+const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } },
+                set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} },
+                clear() { try { localStorage.removeItem(KEY); } catch {} } };
+UF.forEach((u) => $("uf").add(new Option(u, u))); $("uf").add(new Option("fora do Brasil", "abroad"));
+
+// A small seeded shuffle, so a listener's order survives a reload.
+function rng(seed) { return () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
+function shuffle(a, r) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+let S, M;
+const radios = (name) => document.querySelector(`input[name=${name}]:checked`)?.value ?? null;
+const clear = (name) => document.querySelectorAll(`input[name=${name}]`).forEach((x) => (x.checked = false));
+
+async function init() {
+  M = await (await fetch("manifest.json")).json();
+  S = store.get();
+  if (S?.done) return finish();
+  if (S?.plan) return showTrial();
+  const check = () => ($("start").disabled = !(radios("native") && $("uf").value && radios("device")));
+  document.querySelectorAll("#intro input, #intro select").forEach((x) => x.addEventListener("change", check));
+}
+
+$("start").onclick = () => {
+  const id = crypto.getRandomValues(new Uint32Array(2)).join("-");
+  const r = rng(parseInt(id.split("-")[0]));
+  const test = shuffle(Object.keys(M.clips), r);
+  const repeats = shuffle([...test], r).slice(0, 4);           // 4 clips heard twice: listener consistency
+  const plan = [...Object.keys(M.practice).map((c) => ({ clip: c, practice: true })), ...test.map((c) => ({ clip: c }))];
+  repeats.forEach((c, k) => plan.splice(plan.length - Math.floor((k + 1) * test.length / 5), 0, { clip: c, repeat: true }));
+  S = { id, started: new Date().toISOString(), listener: { native: radios("native"), uf: $("uf").value, device: radios("device"), age: $("age").value || null },
+        plan, pos: 0, answers: [], ua: navigator.userAgent };
+  store.set(S); showTrial();
+};
+
+let listened = false;
+function showTrial() {
+  $("intro").classList.add("hidden"); $("trial").classList.remove("hidden");
+  const t = S.plan[S.pos];
+  $("phase").textContent = t.practice ? "Exemplo (para conhecer a escala, não conta)" : `Frase ${S.pos + 1 - Object.keys(M.practice).length}`;
+  $("count").textContent = `${S.pos + 1} de ${S.plan.length}`;
+  $("progress").style.width = `${100 * S.pos / S.plan.length}%`;
+  ["mos", "accent", "words"].forEach(clear);
+  listened = false; $("next").disabled = true;
+  $("player").src = `clips/${t.clip}.mp3`;
+  t.shown = Date.now();
+}
+$("player").addEventListener("ended", () => { listened = true; ready(); });
+document.querySelectorAll("#trial input").forEach((x) => x.addEventListener("change", ready));
+function ready() { $("next").disabled = !(listened && radios("mos") && radios("accent") && radios("words")); }
+
+$("next").onclick = () => {
+  const t = S.plan[S.pos];
+  S.answers.push({ clip: t.clip, practice: !!t.practice, repeat: !!t.repeat, mos: +radios("mos"), accent: radios("accent"),
+                   words: radios("words"), plays: playCount, ms: Date.now() - t.shown });
+  playCount = 0; S.pos++;
+  if (S.pos >= S.plan.length) { S.done = new Date().toISOString(); store.set(S); return finish(); }
+  store.set(S); showTrial(); window.scrollTo(0, 0);
+};
+let playCount = 0; $("player").addEventListener("play", () => playCount++);
+
+function finish() {
+  ["intro", "trial"].forEach((s) => $(s).classList.add("hidden")); $("done").classList.remove("hidden");
+  const out = { version: KEY, id: S.id, started: S.started, done: S.done, listener: S.listener, ua: S.ua, answers: S.answers };
+  $("json").value = JSON.stringify(out);
+  $("download").onclick = () => {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([$("json").value], { type: "application/json" }));
+    a.download = `escuta-${S.id}.json`; a.click();
+  };
+  $("copy").onclick = () => navigator.clipboard.writeText($("json").value).then(() => ($("copy").textContent = "Copiado"));
+}
+$("restart").onclick = () => { store.clear(); location.reload(); };
+init();
+</script>
+</body>
+</html>

@@ -20,6 +20,11 @@ The pages were written with the [feynman-explain](.claude/skills/feynman-explain
 recipe for Claude Code: core idea first, one analogy, the real numbers, the surprising part, a one-line verdict.
 It lives in `.claude/skills/`, so Claude Code picks it up automatically in this repository.
 
+## Notebooks
+
+Runnable, step-by-step deep dives (PyTorch) into both hypotheses, from the audio front end to the GPU kernels, including
+the real Qwen2.5-0.5B run by our own forward pass and checked against Hugging Face: [notebooks/](notebooks/README.md).
+
 ## How each hypothesis is written up
 
 Every hypothesis folder has a README with the same sections, so they can be compared:

@@ -1,0 +1,1802 @@
+{
+"maria/1/1": {
+"hyp": "Olá. Eu sou o seu assistente de voz, coomo posso ajudar você hoje?",
+"wer": 0.07692307692307693,
+"cer": 0.016129032258064516
+},
+"maria/1/2": {
+"hyp": "Em Campinas, o verão costuma ser quente e chuvoso, com máximas perto de trinta graus.",
+"wer": 0.0,
+"cer": 0.0
+},
+"maria/1/3": {
+"hyp": "A capital do Brasil é Brasília, inaugurada em mil novecentos e sessenta.",
+"wer": 0.0,
+"cer": 0.0
+},
+"maria/1/4": {
+"hyp": "Não se esqueça de levar o guarda chuva amanhã de manhã.",
+"wer": 0.0,
+"cer": 0.0
+},
+"maria/1/5": {
+"hyp": "O pão de queijo saiu do forno agora e está quentinho.",
+"wer": 0.0,
+"cer": 0.0
+},
+"maria/1/6": {
+"hyp": "Vou marcar a reunião para as três e meia da tarde, tudo bem.",
+"wer": 0.0,
+"cer": 0.0
+},
+"maria/1/7": {
+"hyp": "A maçã, o limão e a laranja estão na geladeira.",
+"wer": 0.0,
+"cer": 0.0
+},
+"maria/1/8": {
+"hyp": "Desculpe, não entendi, você pode repetir a pergunta.",
+"wer": 0.0,
+"cer": 0.0
+},
+"maria/1/9": {
+"hyp": "O trânsito na avenida Paulista está lento por causa da chuva.",
+"wer": 0.0,
+"cer": 0.0
+},
+"maria/1/10": {
+"hyp": "Obrigado pela paciência, Já encontrei a informação que você pediu.",
+"wer": 0.0,
+"cer": 0.0
+},
+"maria/1/11": {
+"hyp": "Minha tia disse que o dia de hoje vai ser difícil.",
+"wer": 0.0,
+"cer": 0.0
+},
+"maria/1/12": {
+"hyp": "O carro ficou parado na porta da garagem desde ontem.",
+"wer": 0.0,
+"cer": 0.0
+},
+"maria/1/13": {
+"hyp": "O rato roeu a roupa do rei de Roma.",
+"wer": 0.0,
+"cer": 0.0
+},
+"maria/1/14": {
+"hyp": "Coloquei o prato no armário de cima, perto das xícaras.",
+"wer": 0.0,
+"cer": 0.0
+},
+"maria/1/15": {
+"hyp": "Mesmo assim, os três amigos chegaram cedo à estação.",
+"wer": 0.0,
+"cer": 0.0
+},
+"maria/1/16": {
+"hyp": "A minha mãe comprou pães e um vinho para o jantar.",
+"wer": 0.0,
+"cer": 0.0
+},
+"maria/1/17": {
+"hyp": "Também quero saber se o meu irmão está bem.",
+"wer": 0.0,
+"cer": 0.0
+},
+"maria/1/18": {
+"hyp": "O trabalho do engenheiro é cuidar da manutenção da ponte.",
+"wer": 0.0,
+"cer": 0.0
+},
+"maria/1/19": {
+"hyp": "O exame de sangue fica pronto na próxima semana.",
+"wer": 0.0,
+"cer": 0.0
+},
+"maria/1/20": {
+"hyp": "Peguei um táxi para chegar ao aeroporto há tempo",
+"wer": 0.1111111111111111,
+"cer": 0.0425531914893617
+},
+"maria/1/21": {
+"hyp": "A minha avó e o meu avô moram no interior de Minas Gerais.",
+"wer": 0.0,
+"cer": 0.0
+},
+"maria/1/22": {
+"hyp": "Você prefere café com leite ou chocolate quente.",
+"wer": 0.0,
+"cer": 0.0
+},
+"maria/1/23": {
+"hyp": "Que notícia boa. Parabéns pela aprovação no concurso.",
+"wer": 0.0,
+"cer": 0.0
+},
+"maria/1/24": {
+"hyp": "A temperatura mínima amanhã será de doze graus com cel nublado.",
+"wer": 0.09090909090909091,
+"cer": 0.03225806451612903
+},
+"maria/1/25": {
+"hyp": "O banco abre às dez horas e fecha às quatro da tarde.",
+"wer": 0.0,
+"cer": 0.0
+},
+"maria/1/26": {
+"hyp": "Lembre se de beber água e fazer uma pausa a cada hora.",
+"wer": 0.0,
+"cer": 0.0
+},
+"maria/1/27": {
+"hyp": "O ônibus para o centro passa a cada quinze minutos.",
+"wer": 0.0,
+"cer": 0.0
+},
+"maria/1/28": {
+"hyp": "Encontrei três restaurantes abertos perto de você agora.",
+"wer": 0.0,
+"cer": 0.0
+},
+"maria/1/29": {
+"hyp": "Se você quiser, posso ler a receita passo a passo enquanto você cozinha.",
+"wer": 0.0,
+"cer": 0.0
+},
+"maria/1/30": {
+"hyp": "Infelizmente, não tenho acesso a essa informação no momento, mas posso tentar de outro jeito.",
+"wer": 0.0,
+"cer": 0.0
+},
+"moss/1/1": {
+"hyp": "Olá, E sou sou assistente de voz, como posso ajudar você.",
+"wer": 0.3076923076923077,
+"cer": 0.14516129032258066
+},
+"moss/1/2": {
+"hyp": "Em Campinas, o verão costuma ser quente e chuvoso com máximas perto de trinta graus.",
+"wer": 0.0,
+"cer": 0.0
+},
+"moss/1/3": {
+"hyp": "A Kapper todo Brasia viria inaugurada em mil novecentos e sessenta.",
+"wer": 0.4166666666666667,
+"cer": 0.21428571428571427
+},
+"moss/1/4": {
+"hyp": "Não se esqueça de levar o guarda sua amamanhã de manhã.",
+"wer": 0.18181818181818182,
+"cer": 0.09259259259259259
+},
+"moss/1/5": {
+"hyp": "O Paulo Caxo saiu do forno agora e está quentinho.",
+"wer": 0.2727272727272727,
+"cer": 0.19230769230769232
+},
+"moss/1/6": {
+"hyp": "Bomacá, havia reunião para as três e meia da tarde todo mês.",
+"wer": 0.38461538461538464,
+"cer": 0.22413793103448276
+},
+"moss/1/7": {
+"hyp": "Almaçã, o limão e aranja estão na geladeira.",
+"wer": 0.4,
+"cer": 0.08888888888888889
+},
+"moss/1/8": {
+"hyp": "dasqu não entendi se pai te repetir pergunta",
+"wer": 0.625,
+"cer": 0.30612244897959184
+},
+"moss/1/9": {
+"hyp": "O telet Lavem na avenida Paulista está lento por causa da chuva.",
+"wer": 0.18181818181818182,
+"cer": 0.16666666666666666
+},
+"moss/1/10": {
+"hyp": "brigado pela paciência, já encontrai a informação que você pediu.",
+"wer": 0.2,
+"cer": 0.03125
+},
+"moss/1/11": {
+"hyp": "Ninguém disse que dia de hoje vai ser difícil.",
+"wer": 0.2727272727272727,
+"cer": 0.1836734693877551
+},
+"moss/1/12": {
+"hyp": "O carro ficou pau no porto da galagem desde ontem.",
+"wer": 0.4,
+"cer": 0.1346153846153846
+},
+"moss/1/13": {
+"hyp": "O rato ro apadorei de Roma",
+"wer": 0.5555555555555556,
+"cer": 0.23529411764705882
+},
+"moss/1/14": {
+"hyp": "Ole o calpo do naro de cima, pé todas cicaras.",
+"wer": 0.7,
+"cer": 0.37735849056603776
+},
+"moss/1/15": {
+"hyp": "Mas mão teis amigos chegaram cedo essa ação.",
+"wer": 0.6666666666666666,
+"cer": 0.32
+},
+"moss/1/16": {
+"hyp": "A minha mãe comprou pêns e envi para o jantar.",
+"wer": 0.2727272727272727,
+"cer": 0.16326530612244897
+},
+"moss/1/17": {
+"hyp": "Tal me interessou saber se o meu irmão está bem.",
+"wer": 0.3333333333333333,
+"cer": 0.2619047619047619
+},
+"moss/1/18": {
+"hyp": "O trabalho do engenheiro é cuidar da manutenção da ponte.",
+"wer": 0.0,
+"cer": 0.0
+},
+"moss/1/19": {
+"hyp": "Exam o exama que que apruntou na próxima semana.",
+"wer": 0.6666666666666666,
+"cer": 0.3617021276595745
+},
+"moss/1/20": {
+"hyp": "E á intáxe para chegar ao aeroporto tempo?",
+"wer": 0.4444444444444444,
+"cer": 0.23404255319148937
+},
+"moss/1/21": {
+"hyp": "A minha voi meu me no no me pri no interior de Minas.",
+"wer": 0.6153846153846154,
+"cer": 0.42105263157894735
+},
+"moss/1/22": {
+"hyp": "Você prefere café com leite ou chocoletém.",
+"wer": 0.25,
+"cer": 0.19148936170212766
+},
+"moss/1/23": {
+"hyp": "Fueticiavó parabé espelar a aprovação do concurso.",
+"wer": 0.75,
+"cer": 0.3137254901960784
+},
+"moss/1/24": {
+"hyp": "A temperatura mínima amanhã será de doze graus com celibulado.",
+"wer": 0.18181818181818182,
+"cer": 0.08064516129032258
+},
+"moss/1/25": {
+"hyp": "O bango as de a e feche as quatro quatro cobida tal",
+"wer": 0.8333333333333334,
+"cer": 0.5192307692307693
+},
+"moss/1/26": {
+"hyp": "Lembre se de beber água e fazendo pausa a cada hora.",
+"wer": 0.16666666666666666,
+"cer": 0.09433962264150944
+},
+"moss/1/27": {
+"hyp": "Ônibus para o centro passar a cada quinze minutos.",
+"wer": 0.2,
+"cer": 0.06
+},
+"moss/1/28": {
+"hyp": "Encontrei três restaurantes abertos perto de você agora.",
+"wer": 0.0,
+"cer": 0.0
+},
+"moss/1/29": {
+"hyp": "Deixo você quiser, posso ler a receita passo a passo enquanto você cozinha.",
+"wer": 0.07692307692307693,
+"cer": 0.05714285714285714
+},
+"moss/1/30": {
+"hyp": "Infelizmente, não tenho acesso a essa informação no momento, mas posso tentar de outro jeito.",
+"wer": 0.0,
+"cer": 0.0
+},
+"moss/2/1": {
+"hyp": "Oá, Eu sou sustente de voz, como posso ajudar você hoje.",
+"wer": 0.3076923076923077,
+"cer": 0.14516129032258066
+},
+"moss/2/2": {
+"hyp": "E Campinas o verão costuma ser quente e chuvoso, com máxima perto de trinta graus.",
+"wer": 0.13333333333333333,
+"cer": 0.024390243902439025
+},
+"moss/2/3": {
+"hyp": "A Capara o Dio Brasília Brasília, inaugurada em mil novecentos e sessenta",
+"wer": 0.3333333333333333,
+"cer": 0.11428571428571428
+},
+"moss/2/4": {
+"hyp": "Não sei caça de levar o guarda chuva amanhã ban, manhã, manhã.",
+"wer": 0.36363636363636365,
+"cer": 0.2777777777777778
+},
+"moss/2/5": {
+"hyp": "O pa que sei o do forno agora está quentido.",
+"wer": 0.5454545454545454,
+"cer": 0.28846153846153844
+},
+"moss/2/6": {
+"hyp": "Oacara reunião para as três e meia da tarde tudo bem.",
+"wer": 0.23076923076923078,
+"cer": 0.10344827586206896
+},
+"moss/2/7": {
+"hyp": "A mação, o limão e a laranja estão na geladeira.",
+"wer": 0.1,
+"cer": 0.022222222222222223
+},
+"moss/2/8": {
+"hyp": "Desculpa? não entendi. você pode repetir a pergunta.",
+"wer": 0.125,
+"cer": 0.02040816326530612
+},
+"moss/2/9": {
+"hyp": "O trânsito na avenida Paulista está lento por causa da chuv.",
+"wer": 0.09090909090909091,
+"cer": 0.016666666666666666
+},
+"moss/2/10": {
+"hyp": "Obrigado pela paciência, já encontrei a informação que você pediu.",
+"wer": 0.0,
+"cer": 0.0
+},
+"moss/2/11": {
+"hyp": "Nelha ter esse quil, ilha de hoje vai ser difícil.",
+"wer": 0.5454545454545454,
+"cer": 0.2653061224489796
+},
+"moss/2/12": {
+"hyp": "O cara ficou parado na porta da garagem des ontem.",
+"wer": 0.2,
+"cer": 0.07692307692307693
+},
+"moss/2/13": {
+"hyp": "O ato acoado Ruma",
+"wer": 0.8888888888888888,
+"cer": 0.5588235294117647
+},
+"moss/2/14": {
+"hyp": "coCo quatro no maio de cima, petra cima, petro da sica",
+"wer": 0.9,
+"cer": 0.5471698113207547
+},
+"moss/2/15": {
+"hyp": "N sinão, assenhor, os três amigos chegaram cedo à estação.",
+"wer": 0.3333333333333333,
+"cer": 0.2
+},
+"moss/2/16": {
+"hyp": "A minha mãe comprou pai em se um fim para o jantar.",
+"wer": 0.36363636363636365,
+"cer": 0.1836734693877551
+},
+"moss/2/17": {
+"hyp": "Também quer saber se o meu irmão está ba.",
+"wer": 0.2222222222222222,
+"cer": 0.07142857142857142
+},
+"moss/2/18": {
+"hyp": "O trabalho do engenheiro é cuidar da manutenção da ponte.",
+"wer": 0.0,
+"cer": 0.0
+},
+"moss/2/19": {
+"hyp": "O exame de sangue fica pronto na próximana.",
+"wer": 0.2222222222222222,
+"cer": 0.10638297872340426
+},
+"moss/2/20": {
+"hyp": "E tarxe para chegar lha o posto a tempo.",
+"wer": 0.6666666666666666,
+"cer": 0.3829787234042553
+},
+"moss/2/21": {
+"hyp": "Minha avô e o, meu avô moraão no interior de Minas Gerais.",
+"wer": 0.23076923076923078,
+"cer": 0.08771929824561403
+},
+"moss/2/22": {
+"hyp": "Você prefere café com leito, chocolate quente?",
+"wer": 0.25,
+"cer": 0.06382978723404255
+},
+"moss/2/23": {
+"hyp": "Que notícia boa para respe da aprovação no concurso.",
+"wer": 0.375,
+"cer": 0.11764705882352941
+},
+"moss/2/24": {
+"hyp": "A temperatura mínima amanhã será de doze graus com de céu nublado.",
+"wer": 0.09090909090909091,
+"cer": 0.04838709677419355
+},
+"moss/2/25": {
+"hyp": "O panco abri as desoase e fechar a catodatado.",
+"wer": 0.8333333333333334,
+"cer": 0.34615384615384615
+},
+"moss/2/26": {
+"hyp": "L ced beber água e fazer uma pausa cada hora",
+"wer": 0.3333333333333333,
+"cer": 0.18867924528301888
+},
+"moss/2/27": {
+"hyp": "Ônibus para o centro que passa a cada quinze minutos.",
+"wer": 0.2,
+"cer": 0.12
+},
+"moss/2/28": {
+"hyp": "Encontrai três as tronça beto, peto de você agora.",
+"wer": 0.625,
+"cer": 0.2545454545454545
+},
+"moss/2/29": {
+"hyp": "Se você quiser,e você quiser cheita, passo, passo enquanto você cozinha.",
+"wer": 0.38461538461538464,
+"cer": 0.22857142857142856
+},
+"moss/2/30": {
+"hyp": "Infelizmente, não tenho acesso a essa informação no momento, mas posso tentar de outro jeito.",
+"wer": 0.0,
+"cer": 0.0
+},
+"natural/0/1": {
+"hyp": "E ajudar na luta das editoras a democratizar mais a leitura, n os espaços",
+"wer": 0.07692307692307693,
+"cer": 0.02857142857142857
+},
+"natural/0/2": {
+"hyp": "Quanto estava falando, me lembrou um pouco a coisa do batedor de carteiras que é um pouco anterior, me lembrou de alguns filmes ali.",
+"wer": 0.18518518518518517,
+"cer": 0.09352517985611511
+},
+"natural/0/3": {
+"hyp": "Espero que tenha sido útil, acho que às vezes eu devaguei um pouco demais aqui.",
+"wer": 0.06666666666666667,
+"cer": 0.012987012987012988
+},
+"natural/0/4": {
+"hyp": "Grrotesco que, em fim, só causa ódio em quem tal lendo",
+"wer": 0.4,
+"cer": 0.13725490196078433
+},
+"natural/0/5": {
+"hyp": "que inclui nó que que inclui nós mulheres, então a gente lê e se sente contemplada e aí por que aqui quando uma mulher escreve sobre esses dilemas que são?",
+"wer": 0.25925925925925924,
+"cer": 0.15328467153284672
+},
+"natural/0/6": {
+"hyp": "E que ele falava de alguns escritores americanos, clássicos assim do realismo, e que eles seguravam suas lanternas no mundo",
+"wer": 0.10526315789473684,
+"cer": 0.0603448275862069
+},
+"natural/0/7": {
+"hyp": "lendo brasileiros contemporâneos, lendo nordestinos, lendo editoras independentes, em fim, lendo, seja lá o que for",
+"wer": 0.13333333333333333,
+"cer": 0.01834862385321101
+},
+"natural/0/8": {
+"hyp": "E nesse meio tempo ela fica assim extremamente atordoada. Já o laço de Starnone tem bas é basicamente a mesma história.",
+"wer": 0.2222222222222222,
+"cer": 0.14563106796116504
+},
+"natural/0/9": {
+"hyp": "Fazer uma editora que pudesse vender livros baratos, então uma das possibilidades que nós vimos foi a questão da cartoneira, dos livros.",
+"wer": 0.0,
+"cer": 0.0
+},
+"natural/0/10": {
+"hyp": "queria né não é o estupo é porque viadim, então tem todo histórico a que eu diferencia um pouco da questão do supo com relação à mulher, que tem uma coisa a ver com.",
+"wer": 0.24242424242424243,
+"cer": 0.1165644171779141
+},
+"natural/0/11": {
+"hyp": "Ele não aparece sempre num recorte oclado, um recorte de classe econômico, sempre muito periférico também.",
+"wer": 0.16666666666666666,
+"cer": 0.046296296296296294
+},
+"natural/0/12": {
+"hyp": "E aí tinha lá um selinho na capa né é falando que era um dos maiores livros e ficção especulativos tal, então a",
+"wer": 0.28,
+"cer": 0.13114754098360656
+},
+"natural/0/13": {
+"hyp": "Parece que eu nunca que eu nunca li, nem então desde aquela ficção científica sei lá foleira te po Timecopp do do Wandam",
+"wer": 0.5,
+"cer": 0.2571428571428571
+},
+"natural/0/14": {
+"hyp": "Possam enviar por nabuti, possam ter uma chance de concorrer, posso t um chance de ganhar uma visibilidade que é maravilhoso é muito importante ao mesmo tempo você fica com gostinho mago esse gostinho aago na boca.",
+"wer": 0.25,
+"cer": 0.08370044052863436
+},
+"natural/0/15": {
+"hyp": "Né de contos Eu tinha dezesseis anos, gosto deixar bem claro que, quando houver forma dezesseis anos",
+"wer": 0.5263157894736842,
+"cer": 0.4318181818181818
+},
+"natural/0/16": {
+"hyp": "Eu acho que as vidas travestis são as vidas da ambiguidade.",
+"wer": 0.08333333333333333,
+"cer": 0.03333333333333333
+},
+"natural/0/17": {
+"hyp": "Se falasse um pouco, que essa ideia de que a tetralogia",
+"wer": 0.15384615384615385,
+"cer": 0.11475409836065574
+},
+"natural/0/18": {
+"hyp": "Não é um exime o leitor de lei de ficção científica, só com essa ficção científica sei lá lei de um outro filme um outra série, e aí a gente trouxe aqui a escritora paraibana",
+"wer": 0.30303030303030304,
+"cer": 0.1488095238095238
+},
+"natural/0/19": {
+"hyp": "Não discordam um pouco porque eu acho que eu acho que aquela capa original de Betegor ela é interessante pel esse jogo.",
+"wer": 0.42857142857142855,
+"cer": 0.2545454545454545
+},
+"natural/0/20": {
+"hyp": "E esse silêncio, essa esse peso todo foi relatado também por inúmeros escritores. Eu cito que o Sameu backet como um grande, né inclusive o Ferrei gular não gostava do backet, nele dizia que.",
+"wer": 0.28125,
+"cer": 0.11351351351351352
+},
+"natural/0/21": {
+"hyp": "Avesso, não sei se bem avesso seria a palavra exata?, mas de uma certa maneira ele não tem esse interesse de estar disputando esses prêmios.",
+"wer": 0.038461538461538464,
+"cer": 0.02857142857142857
+},
+"natural/0/22": {
+"hyp": "E ajudando uma ajudando a outra a crescer? e uma coisa que eu achei muito interessante na minha pesquisa quando estava pesquisando alguns termos.",
+"wer": 0.04,
+"cer": 0.02054794520547945
+},
+"natural/0/23": {
+"hyp": "Por exemplo, tem autor intrometido, tem de suspense, tem de monólogo interior, estranhamento, orientação, narrador não confiável",
+"wer": 0.058823529411764705,
+"cer": 0.024390243902439025
+},
+"natural/0/24": {
+"hyp": "O que tem característica na na na literatura dela que chame tanta atenção, né porque eu vejo.",
+"wer": 0.26666666666666666,
+"cer": 0.1411764705882353
+},
+"natural/0/25": {
+"hyp": "A obra em si a gente pode ter, por exemplo, gangues, livros, contos ou romances em que o narrador é ruim, mas ainda assim o romance, o conto a obra.",
+"wer": 0.03333333333333333,
+"cer": 0.02127659574468085
+},
+"natural/0/26": {
+"hyp": "O crítico literário James Wood ele até faz uma brincadeira no livro como funciona a ficção em que ele disse que os romancistas deveriam agradecer a Flauber como os poetas agradecem à primavera.",
+"wer": 0.125,
+"cer": 0.0481283422459893
+},
+"natural/0/27": {
+"hyp": "Constroi muito bem seus narradores e também pode s um boa indicação para vocês que gostam de conto.",
+"wer": 0.2631578947368421,
+"cer": 0.0761904761904762
+},
+"natural/0/28": {
+"hyp": "Para mim, soa muito natural que é como se fosse uma espécie de apropriação mesmo de dizer olha isso também nos pertence, sabe, isso também pertence a uma escrita através disso, também pertence.",
+"wer": 0.06060606060606061,
+"cer": 0.026595744680851064
+},
+"natural/0/29": {
+"hyp": "Eabou, enfim, ela vai te dizer que por onde que você pode encontrar a combrana e é o livro de estréia e da bo em fraço gente sim incrível.",
+"wer": 0.36666666666666664,
+"cer": 0.17006802721088435
+},
+"natural/0/30": {
+"hyp": "Iso um ponto que consider bem bastante interessante também na oprale.",
+"wer": 0.5,
+"cer": 0.2077922077922078
+},
+"pocket24/1/1": {
+"hyp": "Olá. Eu sou seu assistente de voz, como posso ajudar você hoje?",
+"wer": 0.07692307692307693,
+"cer": 0.03225806451612903
+},
+"pocket24/1/2": {
+"hyp": "Em Campinas, o verão costuma ser quente e chuvoso, com máximas perto de trinta graus.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket24/1/3": {
+"hyp": "A capital do Brasil é Brasília inaugurada em mil novecentos e sessenta.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket24/1/4": {
+"hyp": "Não s esqueça de levar guarda chuva amanhã de manhã.",
+"wer": 0.18181818181818182,
+"cer": 0.05555555555555555
+},
+"pocket24/1/5": {
+"hyp": "O pão de queijo saiu do forno agora e tá quentinho.",
+"wer": 0.09090909090909091,
+"cer": 0.038461538461538464
+},
+"pocket24/1/6": {
+"hyp": "Vou marcar a reunião para as três e meia da tarde tudo bem.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket24/1/7": {
+"hyp": "A maçã, o limão e a laranja estão na geladeira.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket24/1/8": {
+"hyp": "desculpe não entend s pode repeti pergunta",
+"wer": 0.5,
+"cer": 0.16326530612244897
+},
+"pocket24/1/9": {
+"hyp": "O trânsito na avenida Paulista talento por causa da chuva",
+"wer": 0.18181818181818182,
+"cer": 0.06666666666666667
+},
+"pocket24/1/10": {
+"hyp": "Obrigado pela paciência, Já encontrei a informação que você pediu.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket24/1/11": {
+"hyp": "Minha tia disse que o dia de hoje vai ser difícil.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket24/1/12": {
+"hyp": "O carro ficou parado na porta da garagem desde ontem.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket24/1/13": {
+"hyp": "O rato roeu a roupa do rei de Roma.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket24/1/14": {
+"hyp": "ECloquei o prato no armário cima perto d xícara",
+"wer": 0.4,
+"cer": 0.1509433962264151
+},
+"pocket24/1/15": {
+"hyp": "mesm assim trê amigos chegaram c d estação",
+"wer": 0.5555555555555556,
+"cer": 0.18
+},
+"pocket24/1/16": {
+"hyp": "A minha mãe comprou pães e um vinho para jantar.",
+"wer": 0.09090909090909091,
+"cer": 0.04081632653061224
+},
+"pocket24/1/17": {
+"hyp": "Também quer sab s me irmãotáb.",
+"wer": 0.8888888888888888,
+"cer": 0.30952380952380953
+},
+"pocket24/1/18": {
+"hyp": "O trabalho do engenheiro é cuidar da manutenção da ponte.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket24/1/19": {
+"hyp": "O exame de sangue fica pronto na próxima semana.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket24/1/20": {
+"hyp": "Peguei um táx para chegar aeroporto tempo.",
+"wer": 0.3333333333333333,
+"cer": 0.1276595744680851
+},
+"pocket24/1/21": {
+"hyp": "A minha avó e o meu avô moram no interior de Minas Gerais.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket24/1/22": {
+"hyp": "Se prefer café com leite ou chocolate quente?",
+"wer": 0.25,
+"cer": 0.10638297872340426
+},
+"pocket24/1/23": {
+"hyp": "que notícia boa, parabenns pela aprovação no concurso",
+"wer": 0.125,
+"cer": 0.0392156862745098
+},
+"pocket24/1/24": {
+"hyp": "A temperatura mínima amanhã será de doze graus, com cel no blog.",
+"wer": 0.2727272727272727,
+"cer": 0.11290322580645161
+},
+"pocket24/1/25": {
+"hyp": "Banco abre dez horas fech a quatro d tard.",
+"wer": 0.5833333333333334,
+"cer": 0.23076923076923078
+},
+"pocket24/1/26": {
+"hyp": "Lembre se de beber água e fazer uma pausa a cada hora.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket24/1/27": {
+"hyp": "O ônibus procento passa a cada quinze minutos.",
+"wer": 0.3,
+"cer": 0.1
+},
+"pocket24/1/28": {
+"hyp": "Encontre trê resuntes abert perto você agora",
+"wer": 0.625,
+"cer": 0.2
+},
+"pocket24/1/29": {
+"hyp": "Se você quiser, posso ler a receita passo a passo enquanto você cozinha.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket24/1/30": {
+"hyp": "Inelizmente não tenho acesso essa informação no momento, mas posso tentar outro jeito.",
+"wer": 0.2,
+"cer": 0.06666666666666667
+},
+"pocket24/2/1": {
+"hyp": "Olá, Eu sou seu assistente de voz, como posso ajudar você hoje?",
+"wer": 0.07692307692307693,
+"cer": 0.03225806451612903
+},
+"pocket24/2/2": {
+"hyp": "Em Campinas, o verão costuma ser quente e chuvoso com máximas perto de trinta graus.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket24/2/3": {
+"hyp": "capital d Brasilé Brasília inaugurada e mil novecentos sessenta",
+"wer": 0.5,
+"cer": 0.1
+},
+"pocket24/2/4": {
+"hyp": "Não se esqueça de levar o guarda chuva amanhã de manhã.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket24/2/5": {
+"hyp": "O pão de queijo saiu do forno agora está quentim.",
+"wer": 0.18181818181818182,
+"cer": 0.09615384615384616
+},
+"pocket24/2/6": {
+"hyp": "Vo marcar reunião para três e meia da tarde tudo bem.",
+"wer": 0.23076923076923078,
+"cer": 0.10344827586206896
+},
+"pocket24/2/7": {
+"hyp": "A maçã, o limão e a laranja estão na geladeira.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket24/2/8": {
+"hyp": "Dculpe não entendi se pode repetir pergunt.",
+"wer": 0.5,
+"cer": 0.1836734693877551
+},
+"pocket24/2/9": {
+"hyp": "O trânsito na avenida Paulista tá lento por causa da chuv.",
+"wer": 0.18181818181818182,
+"cer": 0.05
+},
+"pocket24/2/10": {
+"hyp": "brigado pel paciência Já encontrei informação que se pedi.",
+"wer": 0.5,
+"cer": 0.140625
+},
+"pocket24/2/11": {
+"hyp": "Minh tia diz que dia hoje va s difícil",
+"wer": 0.5454545454545454,
+"cer": 0.24489795918367346
+},
+"pocket24/2/12": {
+"hyp": "O carro ficou parado na porta da garagem desde ontem.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket24/2/13": {
+"hyp": "ratoeu roupa do rei Rma",
+"wer": 0.6666666666666666,
+"cer": 0.3235294117647059
+},
+"pocket24/2/14": {
+"hyp": "E coloquei o prato no armário cima perto d xícara",
+"wer": 0.4,
+"cer": 0.1509433962264151
+},
+"pocket24/2/15": {
+"hyp": "Mesm assimos trê amigos chegara cedo estaç.",
+"wer": 0.7777777777777778,
+"cer": 0.16
+},
+"pocket24/2/16": {
+"hyp": "A minha mã comprou pê um vinho para o jantar.",
+"wer": 0.2727272727272727,
+"cer": 0.12244897959183673
+},
+"pocket24/2/17": {
+"hyp": "ETambém quer sab s me irmão també.",
+"wer": 0.8888888888888888,
+"cer": 0.3333333333333333
+},
+"pocket24/2/18": {
+"hyp": "Orabalho do engenheiro cuid d manutenção da ponte.",
+"wer": 0.5,
+"cer": 0.125
+},
+"pocket24/2/19": {
+"hyp": "Oxame de sangue fic pronto na próxima semana.",
+"wer": 0.3333333333333333,
+"cer": 0.06382978723404255
+},
+"pocket24/2/20": {
+"hyp": "E peguei um táx para chegar aeroporto a tempo.",
+"wer": 0.3333333333333333,
+"cer": 0.1276595744680851
+},
+"pocket24/2/21": {
+"hyp": "A minha avó e o meu avô moram no interior de Minas Gerais.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket24/2/22": {
+"hyp": "Se prefe café com leite ou chocolate quente?",
+"wer": 0.25,
+"cer": 0.1276595744680851
+},
+"pocket24/2/23": {
+"hyp": "Que notícia boa. Parabéns pela aprovação no concurso.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket24/2/24": {
+"hyp": "A temperatura mínima amanhã será de doze graus, com cel nublado.",
+"wer": 0.09090909090909091,
+"cer": 0.03225806451612903
+},
+"pocket24/2/25": {
+"hyp": "O banco abre as dez horas e fecha as quatro da tarde.",
+"wer": 0.16666666666666666,
+"cer": 0.038461538461538464
+},
+"pocket24/2/26": {
+"hyp": "Lembre se de beber água e fazer uma pausa a cada hora.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket24/2/27": {
+"hyp": "O ônibus para o centro passa a cada quinze minutos.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket24/2/28": {
+"hyp": "E contei trê restaurantes abertos perto você ago.",
+"wer": 0.625,
+"cer": 0.14545454545454545
+},
+"pocket24/2/29": {
+"hyp": "Se você quiser, posso ler a receita passo a passo enquanto você cozinha.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket24/2/30": {
+"hyp": "Infelizmente, não tenho acesso a essa informação no momento, mas posso tentar de outro jeito.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/1/1": {
+"hyp": "Olá. Eu sou seu assistente de voz, como posso ajudar você hoje?",
+"wer": 0.07692307692307693,
+"cer": 0.03225806451612903
+},
+"pocket/1/2": {
+"hyp": "Em Campinas, o verão costuma ser quente e chuvoso, com máximas perto de trinta graus.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/1/3": {
+"hyp": "A capital do Brasil é Brasília, inaugurada em mil novecentos e sessenta.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/1/4": {
+"hyp": "Não s esqueça levar guarda chuva amanhã de manhã.",
+"wer": 0.2727272727272727,
+"cer": 0.1111111111111111
+},
+"pocket/1/5": {
+"hyp": "O pão de queijo saiu do forno agora e está quentinho.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/1/6": {
+"hyp": "Vou marcar a reunião para as três e meia da tarde, tudo bem.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/1/7": {
+"hyp": "A maçã, o limão e a laranja estão na geladeira.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/1/8": {
+"hyp": "Desculpe não entendi, você pode repetir a pergunta?",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/1/9": {
+"hyp": "O trânsito na avenida Paulista está lento por causa da chuva.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/1/10": {
+"hyp": "Obrigado pela paciência, Já encontrei a informação que você pediu.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/1/11": {
+"hyp": "Minha tia disse que o dia de hoje vai ser difícil.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/1/12": {
+"hyp": "O carro ficou parado na porta da garagem desde ontem.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/1/13": {
+"hyp": "O rato roeu a roupa do rei de Rom.",
+"wer": 0.1111111111111111,
+"cer": 0.029411764705882353
+},
+"pocket/1/14": {
+"hyp": "Coloquei o prato no armário de cima, perto das xícaras.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/1/15": {
+"hyp": "E mesmo assim, os três amigos chegaram cedo à estação.",
+"wer": 0.1111111111111111,
+"cer": 0.04
+},
+"pocket/1/16": {
+"hyp": "A minha mãe comprou pães e um vinho para o jantar.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/1/17": {
+"hyp": "Eu também quero saber se meu irmão está bem.",
+"wer": 0.2222222222222222,
+"cer": 0.11904761904761904
+},
+"pocket/1/18": {
+"hyp": "O trabalho do engenheiro é cuidar da manutenção da ponte.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/1/19": {
+"hyp": "O exame de sangue fica pronto na próxima semana.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/1/20": {
+"hyp": "Peguei um táxi para chegar ao aeroporto a tempo.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/1/21": {
+"hyp": "A minha avó e o meu avô moram no interior de Minas Gerais.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/1/22": {
+"hyp": "Você prefere café com leite ou focolate quente?",
+"wer": 0.125,
+"cer": 0.0425531914893617
+},
+"pocket/1/23": {
+"hyp": "O notícia boa, parabéns pela aprovação no concurso.",
+"wer": 0.125,
+"cer": 0.058823529411764705
+},
+"pocket/1/24": {
+"hyp": "A temperatura mínima amanhã será de doze graus no céu nublado.",
+"wer": 0.09090909090909091,
+"cer": 0.03225806451612903
+},
+"pocket/1/25": {
+"hyp": "O banco abre às dez horas e fecha às quatro da tarde.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/1/26": {
+"hyp": "Lembre se de beber água e fazer uma pausa a cada hora.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/1/27": {
+"hyp": "O ônibus para o centro passa a cada quinze minutos.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/1/28": {
+"hyp": "Encontrei três restaurantes abertos perto de você agora.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/1/29": {
+"hyp": "Se você quiser, posso ler a receita passo a passo enquanto você cozinha.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/1/30": {
+"hyp": "Infelizmente, não tenho acesso à informação no momento, mas posso tentar de outro jeito.",
+"wer": 0.13333333333333333,
+"cer": 0.06666666666666667
+},
+"pocket/2/1": {
+"hyp": "Olá. Eu sou seu assistente de voz, como posso ajudar você hoje?",
+"wer": 0.07692307692307693,
+"cer": 0.03225806451612903
+},
+"pocket/2/2": {
+"hyp": "Em Campinas, o verão costuma ser quente e chuvoso com máximas perto de trinta graus.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/2/3": {
+"hyp": "A cCapital do Brasil é Brasília, inaugurada em mil novecentos e sessenta.",
+"wer": 0.08333333333333333,
+"cer": 0.014285714285714285
+},
+"pocket/2/4": {
+"hyp": "Não esqueça levar guarda chuv amanhã manh.",
+"wer": 0.5454545454545454,
+"cer": 0.24074074074074073
+},
+"pocket/2/5": {
+"hyp": "O pão de queijo saiu do forno agora e está quentinho.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/2/6": {
+"hyp": "Vou marcar a reunião para as três e meia da tarde tudo bem.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/2/7": {
+"hyp": "A maçã, o limão e a laranja estão na geladeira.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/2/8": {
+"hyp": "Desculpe não entendi, você pode repetir a pergunta?",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/2/9": {
+"hyp": "O trânsito na avenida Paulista está lento por causa da chuva.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/2/10": {
+"hyp": "Obrigado pela paciência, Já encontrei a informação que você pediu.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/2/11": {
+"hyp": "Minha tia disse que o dia de hoje vai ser difícil.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/2/12": {
+"hyp": "O carro ficou parado na porta da garagem desde ontem.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/2/13": {
+"hyp": "O rato roeu a roupa do rei de Roma.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/2/14": {
+"hyp": "EColoquei o prato no armário de cima, perto das xícaras.",
+"wer": 0.1,
+"cer": 0.018867924528301886
+},
+"pocket/2/15": {
+"hyp": "Mesmo assim, os três amigos chegaram cedo à estação.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/2/16": {
+"hyp": "A minha mãe comprou pães e um vinho para o jantar.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/2/17": {
+"hyp": "Eu também quero saber se meu irmão está bem.",
+"wer": 0.2222222222222222,
+"cer": 0.11904761904761904
+},
+"pocket/2/18": {
+"hyp": "O trabalho do engenheiro é cuidar da manutenção da ponte.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/2/19": {
+"hyp": "O exame de sangue fica pronto na próxima semana.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/2/20": {
+"hyp": "Peguei um táxi para chegar ao aeroporto a tempo.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/2/21": {
+"hyp": "A minha avó e o meu avô morou no interior de Minas Gerais.",
+"wer": 0.07692307692307693,
+"cer": 0.03508771929824561
+},
+"pocket/2/22": {
+"hyp": "Você prefere café com leite o chocolate quente?",
+"wer": 0.125,
+"cer": 0.02127659574468085
+},
+"pocket/2/23": {
+"hyp": "A notícia boa, parabéns pela aprovação no concurso.",
+"wer": 0.125,
+"cer": 0.058823529411764705
+},
+"pocket/2/24": {
+"hyp": "A temperatura mínima amanhã será de doze graus, com céu nublado.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/2/25": {
+"hyp": "O banco abre às dez horas e fecha às quatro da tarde.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/2/26": {
+"hyp": "Lembre se de beber água e fazer uma pausa a cada hora.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/2/27": {
+"hyp": "O ônibus para o centro passa a cada quinze minutos.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/2/28": {
+"hyp": "Encontrei três restaurantes abertos perto de você agora.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/2/29": {
+"hyp": "Se você quiser, posso ler a receita passo a passo enquanto você cozinha.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket/2/30": {
+"hyp": "Infelizmente, não tenho acesso a essa informação no momento, mas posso tentar de outro jeito.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/1/1": {
+"hyp": "Olá. Eu sou seu assistente de voz, como posso ajudar você hoje?",
+"wer": 0.07692307692307693,
+"cer": 0.03225806451612903
+},
+"pocket_web/1/2": {
+"hyp": "Em Campinas, o verão costuma ser quente e chuvoso, com máximas perto de trinta graus.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/1/3": {
+"hyp": "A capital do Brasil é Brasília, inaugurada em mil novecentos e sessenta.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/1/4": {
+"hyp": "Não se esqueça de levar o guarda chuva amanhã de manhã.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/1/5": {
+"hyp": "O pão de queijo saiu do forno agora e está quentinho.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/1/6": {
+"hyp": "Vou marcar a reunião para as três e meia da tarde tudo bem.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/1/7": {
+"hyp": "A maçã, o limão e a laranja estão na geladeira.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/1/8": {
+"hyp": "Desculpe não entendi, você pode repetir a pergunta?",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/1/9": {
+"hyp": "Orânito na avenida Paulistatá lento por causa da chuva.",
+"wer": 0.36363636363636365,
+"cer": 0.1
+},
+"pocket_web/1/10": {
+"hyp": "Obrigado pela paciência, Já encontrei a informação que você pediu.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/1/11": {
+"hyp": "A minha tia disse que o dia de hoje vai ser difícil.",
+"wer": 0.09090909090909091,
+"cer": 0.04081632653061224
+},
+"pocket_web/1/12": {
+"hyp": "O carro ficou parado na porta da garagem desde ontem.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/1/13": {
+"hyp": "O rato rou a roupa do rei de Roma",
+"wer": 0.1111111111111111,
+"cer": 0.029411764705882353
+},
+"pocket_web/1/14": {
+"hyp": "Eu coloquei o prato no armário de cima, perto das xícaras.",
+"wer": 0.1,
+"cer": 0.05660377358490566
+},
+"pocket_web/1/15": {
+"hyp": "E mesmo assim, os três amigos chegaram cedo a estação.",
+"wer": 0.2222222222222222,
+"cer": 0.06
+},
+"pocket_web/1/16": {
+"hyp": "A minha mãe comprou pães e um vinho para o jantar.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/1/17": {
+"hyp": "Eu também quer saber se meu irmão está bem.",
+"wer": 0.3333333333333333,
+"cer": 0.14285714285714285
+},
+"pocket_web/1/18": {
+"hyp": "Orabalho do engenheiro é cuid da manutenção da ponte.",
+"wer": 0.3,
+"cer": 0.07142857142857142
+},
+"pocket_web/1/19": {
+"hyp": "O exame de sangue fica pronto na próxima semana.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/1/20": {
+"hyp": "Peguei um táxi para chegar ao aeroporto a tempo.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/1/21": {
+"hyp": "A minha avó e o meu avô moram no interior de Minas Gerais.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/1/22": {
+"hyp": "Você prefere café com leite ou chocolate quente?",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/1/23": {
+"hyp": "A notícia boa, parabéns pela aprovação no concurso.",
+"wer": 0.125,
+"cer": 0.058823529411764705
+},
+"pocket_web/1/24": {
+"hyp": "A temperatura mínima amanhã será de doze graus com céu nubado.",
+"wer": 0.09090909090909091,
+"cer": 0.016129032258064516
+},
+"pocket_web/1/25": {
+"hyp": "O banco abre às dez horas e fecha as quatro da tarde.",
+"wer": 0.08333333333333333,
+"cer": 0.019230769230769232
+},
+"pocket_web/1/26": {
+"hyp": "Lembre se de beber água e fazer uma pausa a cada hora.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/1/27": {
+"hyp": "O ônibus para o centro passa a cada quinze minutos.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/1/28": {
+"hyp": "Encontrei três restaurantes abertos perto de você agora.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/1/29": {
+"hyp": "Se você quiser, posso ler a receita passo a passo enquanto você cozinha.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/1/30": {
+"hyp": "Infelizmente, não tenho acesso a essa informação no momento, mas posso tentar de outro jeito.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/2/1": {
+"hyp": "Olá. Eu sou seu assistente de voz, como posso ajudar você hoje?",
+"wer": 0.07692307692307693,
+"cer": 0.03225806451612903
+},
+"pocket_web/2/2": {
+"hyp": "Em Campinas, o verão costuma ser quente e chuvoso com máximas perto de trinta graus.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/2/3": {
+"hyp": "A capital do Brasil é Brasília, inaugurada em mil novecentos e sessenta.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/2/4": {
+"hyp": "Não s esqueça levar guarda chuva amanhã de manhã.",
+"wer": 0.2727272727272727,
+"cer": 0.1111111111111111
+},
+"pocket_web/2/5": {
+"hyp": "O pão de queijo saiu do forno agora e está quentinho.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/2/6": {
+"hyp": "Vou marcar a reunião para as três e meia da tarde tudo bem.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/2/7": {
+"hyp": "A maçã, o limão e a laranja estão na geladeira.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/2/8": {
+"hyp": "Desculpe, não entendi, você pode repetir a pergunta?",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/2/9": {
+"hyp": "O trânsito na avenida Paulista está lento por causa da chuva.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/2/10": {
+"hyp": "Obrigado pela paciência, Já encontrei a informação que você pediu.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/2/11": {
+"hyp": "A minha tia disse que o dia de hoje vai ser difícil.",
+"wer": 0.09090909090909091,
+"cer": 0.04081632653061224
+},
+"pocket_web/2/12": {
+"hyp": "O carro ficou parado na porta da garagem desde ontem.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/2/13": {
+"hyp": "O rato rou a roupa do rei de Roma",
+"wer": 0.1111111111111111,
+"cer": 0.029411764705882353
+},
+"pocket_web/2/14": {
+"hyp": "Coloquei o prato no armário de cima, perto das xícaras.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/2/15": {
+"hyp": "Mesmo assim, os três amigos chegaram cedo à estação.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/2/16": {
+"hyp": "A minha mãe comprou pães e um vinho para o jantar.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/2/17": {
+"hyp": "ETambém quero saber se meu irmão está bem.",
+"wer": 0.2222222222222222,
+"cer": 0.07142857142857142
+},
+"pocket_web/2/18": {
+"hyp": "O trabalho do engenheiro é cuidar da manutenção da ponte.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/2/19": {
+"hyp": "O exame de sangue fica pronto na próxima semana.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/2/20": {
+"hyp": "Peguei um táxi para chegar ao aeroporto a tempo.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/2/21": {
+"hyp": "A minha avó e o meu avô morou no interior de Minas Gerais.",
+"wer": 0.07692307692307693,
+"cer": 0.03508771929824561
+},
+"pocket_web/2/22": {
+"hyp": "Você prefere café com leite ou colate quente?",
+"wer": 0.125,
+"cer": 0.06382978723404255
+},
+"pocket_web/2/23": {
+"hyp": "que notícia boa, parabéns pela aprovação no concurso.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/2/24": {
+"hyp": "A temperatura mínima amanhã será de doze graus com cel nublado.",
+"wer": 0.09090909090909091,
+"cer": 0.03225806451612903
+},
+"pocket_web/2/25": {
+"hyp": "O banco abre as dez horas e fecha as quatro da tarde.",
+"wer": 0.16666666666666666,
+"cer": 0.038461538461538464
+},
+"pocket_web/2/26": {
+"hyp": "Lembre se de beber água e fazer uma pausa a cada hora.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/2/27": {
+"hyp": "O ônibus para o centro passa a cada quinze minutos.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/2/28": {
+"hyp": "Encontrei três restaurantes abertos perto de você agora.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/2/29": {
+"hyp": "Se você quiser, posso ler a receita passo a passo enquanto você cozinha.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_web/2/30": {
+"hyp": "Infelizmente, não tenho acesso à informação no momento, mas posso tentar de outro jeito.",
+"wer": 0.13333333333333333,
+"cer": 0.06666666666666667
+},
+"pocket_webgpu/1/1": {
+"hyp": "Olá. Eu sou seu assistente de voz, como posso ajudar você hoje?",
+"wer": 0.07692307692307693,
+"cer": 0.03225806451612903
+},
+"pocket_webgpu/1/2": {
+"hyp": "",
+"wer": 1.0,
+"cer": 1.0
+},
+"pocket_webgpu/1/3": {
+"hyp": "A capital do Brasil é Brasília, inaugurada em mil novecentos e sessenta.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/1/4": {
+"hyp": "Não se esqueça de levar o guarda chuva amanhã de manhã.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/1/5": {
+"hyp": "O pão de queijo saiu do forno agora está quentinho.",
+"wer": 0.09090909090909091,
+"cer": 0.038461538461538464
+},
+"pocket_webgpu/1/6": {
+"hyp": "Vou marcar a reunião para as três e meia da tarde, tudo bem.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/1/7": {
+"hyp": "A maçã, o limão e a laranja estão na geladeira.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/1/8": {
+"hyp": "Desculpe não entendi, você pode repetir a pergunta?",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/1/9": {
+"hyp": "Orânito na avenida Paulistatá lento por causa da chuv.",
+"wer": 0.45454545454545453,
+"cer": 0.11666666666666667
+},
+"pocket_webgpu/1/10": {
+"hyp": "Obrigado pela paciência, Já encontrei a informação que você pediu.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/1/11": {
+"hyp": "A minha tia disse que o dia de hoje vai ser difícil.",
+"wer": 0.09090909090909091,
+"cer": 0.04081632653061224
+},
+"pocket_webgpu/1/12": {
+"hyp": "O carro ficou parado na porta da garagem desde ontem.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/1/13": {
+"hyp": "O rato rou a roupa do rei de Roma",
+"wer": 0.1111111111111111,
+"cer": 0.029411764705882353
+},
+"pocket_webgpu/1/14": {
+"hyp": "Coloquei o prato no armário de cima perto das xícaras.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/1/15": {
+"hyp": "E mesmo assim, os três amigos chegaram cedo à estação.",
+"wer": 0.1111111111111111,
+"cer": 0.04
+},
+"pocket_webgpu/1/16": {
+"hyp": "A minha mãe comprou pães e um vinho para o jantar.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/1/17": {
+"hyp": "Eu também quer saber se meu irmãotá bem.",
+"wer": 0.5555555555555556,
+"cer": 0.21428571428571427
+},
+"pocket_webgpu/1/18": {
+"hyp": "O trabalho do engenheiro é cuidar da manutenção da ponte.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/1/19": {
+"hyp": "O exame de sangue fica pronto na próxima semana.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/1/20": {
+"hyp": "Peguei um táxi para chegar ao aeroporto a tempo.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/1/21": {
+"hyp": "A minha avó e o meu avô moram no interior de Minas Gerais.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/1/22": {
+"hyp": "Você prefere café com leite ou chocolate quente?",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/1/23": {
+"hyp": "A notícia boa, parabéns pela aprovação no concurso.",
+"wer": 0.125,
+"cer": 0.058823529411764705
+},
+"pocket_webgpu/1/24": {
+"hyp": "A temperatura mínima amanhã será de doze graus com céu nublado.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/1/25": {
+"hyp": "O banco abre às dez horas e fecha as quatro da tarde.",
+"wer": 0.08333333333333333,
+"cer": 0.019230769230769232
+},
+"pocket_webgpu/1/26": {
+"hyp": "Lembre se de beber água e fazer uma pausa a cada hora.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/1/27": {
+"hyp": "O ônibus para o centro passa a cada quinze minutos.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/1/28": {
+"hyp": "Encontrei três restaurantes abertos perto de você agora.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/1/29": {
+"hyp": "Se você quiser, posso ler a receita passo a passo enquanto você cozinha.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/1/30": {
+"hyp": "Infelizmente, não tenho acesso a essa informação no momento, mas posso tentar de outro jeito.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/2/1": {
+"hyp": "Olá. Eu sou seu assistente de voz, como posso ajudar você hoje?",
+"wer": 0.07692307692307693,
+"cer": 0.03225806451612903
+},
+"pocket_webgpu/2/2": {
+"hyp": "",
+"wer": 1.0,
+"cer": 1.0
+},
+"pocket_webgpu/2/3": {
+"hyp": "A capital do Brasil é Brasília, inaugurada em mil novecentos e sessenta.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/2/4": {
+"hyp": "Não s esqueça levar guarda chuva amanhã de manhã.",
+"wer": 0.2727272727272727,
+"cer": 0.1111111111111111
+},
+"pocket_webgpu/2/5": {
+"hyp": "O pão de queijo saiu do forno agora e está quentinho.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/2/6": {
+"hyp": "Vou marcar a reunião para as três e meia da tarde tudo bem.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/2/7": {
+"hyp": "A maçã, o limão e a laranja estão na geladeira.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/2/8": {
+"hyp": "Desculpe, não entendi, você pode repetir a pergunta?",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/2/9": {
+"hyp": "O trânsito na avenida Paulista está lento por causa da chuva.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/2/10": {
+"hyp": "Obrigado pela paciência, Já encontrei a informação que você pediu.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/2/11": {
+"hyp": "A minha tia disse que o dia de hoje vai ser difícil.",
+"wer": 0.09090909090909091,
+"cer": 0.04081632653061224
+},
+"pocket_webgpu/2/12": {
+"hyp": "O carro ficou parado na porta da garagem desde ontem.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/2/13": {
+"hyp": "O rato rou a roupa do rei de Roma",
+"wer": 0.1111111111111111,
+"cer": 0.029411764705882353
+},
+"pocket_webgpu/2/14": {
+"hyp": "Coloquei o prato no armário de cima, peto das xícaras.",
+"wer": 0.1,
+"cer": 0.018867924528301886
+},
+"pocket_webgpu/2/15": {
+"hyp": "E mesmo assim, os três amigos chegaram cedo essa ação.",
+"wer": 0.3333333333333333,
+"cer": 0.14
+},
+"pocket_webgpu/2/16": {
+"hyp": "A minha mãe comprou pães e um vinho para o jantar.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/2/17": {
+"hyp": "Eu também quero saber se meu irmão está bem.",
+"wer": 0.2222222222222222,
+"cer": 0.11904761904761904
+},
+"pocket_webgpu/2/18": {
+"hyp": "O trabalho do engenheiro é cuidar da manutenção da ponte.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/2/19": {
+"hyp": "O exame de sangue fica pronto na próxima semana.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/2/20": {
+"hyp": "Peguei um táxi para chegar ao aeroporto a tempo.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/2/21": {
+"hyp": "A minha avó e o meu avô moram no interior de Minas Gerais.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/2/22": {
+"hyp": "Você prefere café com leite ou colate quente?",
+"wer": 0.125,
+"cer": 0.06382978723404255
+},
+"pocket_webgpu/2/23": {
+"hyp": "que notícia boa, parabéns pela aprovação no concurso.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/2/24": {
+"hyp": "A temperatura mínima amanhã será de doze graus com céu nubado.",
+"wer": 0.09090909090909091,
+"cer": 0.016129032258064516
+},
+"pocket_webgpu/2/25": {
+"hyp": "O banco abre as dez horas e fecha as quatro da tarde.",
+"wer": 0.16666666666666666,
+"cer": 0.038461538461538464
+},
+"pocket_webgpu/2/26": {
+"hyp": "Lembre se de beber água e fazer uma pausa a cada hora.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/2/27": {
+"hyp": "O ônibus para o centro passa a cada quinze minutos.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/2/28": {
+"hyp": "Encontrei três restaurantes abertos perto de você agora.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/2/29": {
+"hyp": "Se você quiser, posso ler a receita passo a passo enquanto você cozinha.",
+"wer": 0.0,
+"cer": 0.0
+},
+"pocket_webgpu/2/30": {
+"hyp": "Infelizmente, não tenho acesso à informação no momento, mas posso tentar de outro jeito o jeito.",
+"wer": 0.26666666666666666,
+"cer": 0.15555555555555556
+}
+}

@@ -1,0 +1,35 @@
+# Brazilian Portuguese test sentences (voice-assistant style). Numbers are written out so no engine needs a
+# text normalizer. Lines 1-10: the preliminary set. Lines 11-30 add coverage of Brazilian Portuguese features:
+# palatalized t/d before i ("tia", "dia"), r variants (carro, porta, rato, prato), coda s (mesmo, três), nasal
+# vowels and diphthongs (mãe, pães, bem, também, irmão), lh/nh, the four sounds of x (xícara, exame, táxi, próximo),
+# open vs closed vowels (avó/avô), questions, exclamations and a long sentence.
+Olá! Eu sou o seu assistente de voz. Como posso ajudar você hoje?
+Em Campinas, o verão costuma ser quente e chuvoso, com máximas perto de trinta graus.
+A capital do Brasil é Brasília, inaugurada em mil novecentos e sessenta.
+Não se esqueça de levar o guarda-chuva amanhã de manhã.
+O pão de queijo saiu do forno agora e está quentinho.
+Vou marcar a reunião para as três e meia da tarde, tudo bem?
+A maçã, o limão e a laranja estão na geladeira.
+Desculpe, não entendi. Você pode repetir a pergunta?
+O trânsito na avenida Paulista está lento por causa da chuva.
+Obrigado pela paciência! Já encontrei a informação que você pediu.
+Minha tia disse que o dia de hoje vai ser difícil.
+O carro ficou parado na porta da garagem desde ontem.
+O rato roeu a roupa do rei de Roma.
+Coloquei o prato no armário de cima, perto das xícaras.
+Mesmo assim, os três amigos chegaram cedo à estação.
+A minha mãe comprou pães e um vinho para o jantar.
+Também quero saber se o meu irmão está bem.
+O trabalho do engenheiro é cuidar da manutenção da ponte.
+O exame de sangue fica pronto na próxima semana.
+Peguei um táxi para chegar ao aeroporto a tempo.
+A minha avó e o meu avô moram no interior de Minas Gerais.
+Você prefere café com leite ou chocolate quente?
+Que notícia boa! Parabéns pela aprovação no concurso!
+A temperatura mínima amanhã será de doze graus, com céu nublado.
+O banco abre às dez horas e fecha às quatro da tarde.
+Lembre-se de beber água e fazer uma pausa a cada hora.
+O ônibus para o centro passa a cada quinze minutos.
+Encontrei três restaurantes abertos perto de você agora.
+Se você quiser, posso ler a receita passo a passo enquanto você cozinha.
+Infelizmente, não tenho acesso a essa informação no momento, mas posso tentar de outro jeito.
