@@ -16,10 +16,17 @@ export function parseGGUF(buffer) {
   const view = new DataView(buffer);
   const bytes = new Uint8Array(buffer);
   const dec = new TextDecoder();
+  const MAX_TENSORS = 100000, MAX_KV = 100000, MAX_ARRAY = 10_000_000;
   let p = 0;
   const u32 = () => { const v = view.getUint32(p, true); p += 4; return v; };
   const u64 = () => { const v = Number(view.getBigUint64(p, true)); p += 8; return v; };
-  const str = () => { const n = u64(); const s = dec.decode(bytes.subarray(p, p + n)); p += n; return s; };
+  const str = () => {
+    const n = u64();
+    if (!Number.isSafeInteger(n) || n < 0 || p + n > bytes.length) throw new Error("GGUF string out of bounds");
+    const s = dec.decode(bytes.subarray(p, p + n));
+    p += n;
+    return s;
+  };
 
   const readValue = (type) => {
     switch (type) {
@@ -34,8 +41,15 @@ export function parseGGUF(buffer) {
       case 8: return str();
       case 9: {
         const t = u32(), n = u64();
-        if (t === 5) { const a = new Int32Array(n); for (let i = 0; i < n; i++) a[i] = view.getInt32(p + 4 * i, true); p += 4 * n; return a; }
-        if (t === 6) { const a = new Float32Array(n); for (let i = 0; i < n; i++) a[i] = view.getFloat32(p + 4 * i, true); p += 4 * n; return a; }
+        if (!Number.isSafeInteger(n) || n < 0 || n > MAX_ARRAY) throw new Error("GGUF array length out of bounds");
+        if (t === 5) {
+          if (p + 4 * n > bytes.length) throw new Error("GGUF int32 array out of bounds");
+          const a = new Int32Array(n); for (let i = 0; i < n; i++) a[i] = view.getInt32(p + 4 * i, true); p += 4 * n; return a;
+        }
+        if (t === 6) {
+          if (p + 4 * n > bytes.length) throw new Error("GGUF float32 array out of bounds");
+          const a = new Float32Array(n); for (let i = 0; i < n; i++) a[i] = view.getFloat32(p + 4 * i, true); p += 4 * n; return a;
+        }
         const a = new Array(n); for (let i = 0; i < n; i++) a[i] = readValue(t); return a;
       }
       case 10: return u64();
@@ -48,13 +62,16 @@ export function parseGGUF(buffer) {
   if (u32() !== 0x46554747) throw new Error("not a GGUF file");
   const version = u32();
   const nTensors = u64(), nKV = u64();
-  const meta = {};
+  if (!Number.isSafeInteger(nTensors) || nTensors < 0 || nTensors > MAX_TENSORS) throw new Error("GGUF tensor count out of bounds");
+  if (!Number.isSafeInteger(nKV) || nKV < 0 || nKV > MAX_KV) throw new Error("GGUF metadata count out of bounds");
+  const meta = Object.create(null);
   for (let i = 0; i < nKV; i++) { const k = str(); meta[k] = readValue(u32()); }
 
-  const tensors = {};
+  const tensors = Object.create(null);
   for (let i = 0; i < nTensors; i++) {
     const name = str();
     const nd = u32();
+    if (nd > 8) throw new Error("GGUF tensor rank out of bounds");
     const shape = []; for (let d = 0; d < nd; d++) shape.push(u64());   // shape[0] = row length (fastest)
     const type = u32(), offset = u64();
     tensors[name] = { name, shape, type, offset, count: shape.reduce((a, b) => a * b, 1) };
@@ -64,6 +81,7 @@ export function parseGGUF(buffer) {
   for (const t of Object.values(tensors)) {
     t.start = dataStart + t.offset;
     t.bytes = tensorBytes(t.type, t.count);
+    if (t.start < dataStart || t.start + t.bytes > bytes.length) throw new Error(`GGUF tensor ${t.name} out of bounds`);
   }
   return { version, meta, tensors, dataStart };
 }

@@ -59,12 +59,29 @@ import { chatPrompt } from "../engine/tokenizer.js";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const MODEL = params.get("model") || "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_0.gguf";
+const DEFAULT_MODEL = "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_0.gguf";
+const safeModelUrl = (raw, fallback) => {
+  if (!raw) return fallback;
+  try {
+    const u = new URL(raw, location.href);
+    if (u.origin === location.origin || (u.protocol === "https:" && u.hostname === "huggingface.co")) return u.href;
+  } catch {}
+  return fallback;
+};
+const MODEL = safeModelUrl(params.get("model"), DEFAULT_MODEL);
 const SYSTEM = "You are a friendly voice assistant. Your replies are spoken aloud, so answer in one or two short, natural sentences. Never use lists, markdown, emojis or code.";
 let llm = null;
 const history = [];
 const log = (s) => { $("log").textContent = s; };
-const row = (k, v, note = "") => { const tr = document.createElement("tr"); tr.innerHTML = `<td>${k}</td><td>${v}</td><td>${note}</td>`; $("rows").appendChild(tr); };
+const row = (k, v, note = "") => {
+  const tr = document.createElement("tr");
+  for (const cell of [k, v, note]) {
+    const td = document.createElement("td");
+    td.textContent = String(cell ?? "");
+    tr.appendChild(td);
+  }
+  $("rows").appendChild(tr);
+};
 const ms = (v) => v >= 1000 ? (v / 1000).toFixed(2) + " s" : v.toFixed(v < 10 ? 1 : 0) + " ms";
 const median = (a) => { const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; };
 
@@ -72,16 +89,17 @@ const cap = cpuCapabilities();
 if (!navigator.gpu) { $("backend").value = "cpu"; $("backend").querySelector("[value=webgpu]").disabled = true; }
 $("threads").value = params.get("threads") || cap.cores;
 if (!cap.threads) { $("threads").value = 1; $("threads").disabled = true; }
-if (params.get("backend")) $("backend").value = params.get("backend");
+const reqBackend = params.get("backend");
+if (reqBackend === "webgpu" || reqBackend === "cpu") $("backend").value = reqBackend;
 
 async function load(opts = {}) {
   const backend = opts.backend || $("backend").value;
   llm?.be.destroy?.();
   llm = null;
-  $("rows").innerHTML = "";
+  $("rows").replaceChildren();
   const t0 = performance.now();
   llm = await LLM.load({
-    url: opts.url || MODEL, backend, threads: Number(opts.threads || $("threads").value), decodeThreads: opts.decodeThreads, relaxed: opts.relaxed,
+    url: safeModelUrl(opts.url, MODEL), backend, threads: Number(opts.threads || $("threads").value), decodeThreads: opts.decodeThreads, relaxed: opts.relaxed,
     keepLogits: !!opts.keepLogits,
     onProgress: ({ stage, got, total }) => log(stage === "upload" ? `preparing weights: layer ${got} / ${total}` : `${stage === "cache" ? "reading cache" : "downloading"}: ${(got / 1e6).toFixed(0)} / ${(total / 1e6).toFixed(0)} MB`),
   });
@@ -171,7 +189,7 @@ $("check").onclick = () => check().catch((e) => log(String(e.stack || e)));
 $("bench").onclick = () => bench().catch((e) => log(String(e.stack || e)));
 $("send").onclick = () => send().catch((e) => log(String(e.stack || e)));
 $("say").onkeydown = (e) => { if (e.key === "Enter") $("send").click(); };
-$("reset").onclick = () => { history.length = 0; $("chat").innerHTML = ""; llm.reset(); };
+$("reset").onclick = () => { history.length = 0; $("chat").replaceChildren(); llm.reset(); };
 $("backend").onchange = () => { $("thr-l").hidden = $("backend").value !== "cpu"; };
 $("backend").onchange();
 window.lab = { load, check, bench, get llm() { return llm; } };

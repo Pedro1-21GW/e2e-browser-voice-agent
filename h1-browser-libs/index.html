@@ -240,12 +240,20 @@ const PROFILES = {
 const PHONON_BASE = "https://cdn.jsdelivr.net/npm/phonon-tts@0.9.0/";
 // phonon-tts@0.4.0-rc.2 includes the WebGPU kernels for Kyutai Pocket TTS (d_model=1024, tanh GELU → 4.4× RT on GTX 1050).
 const POCKET_PHONON_BASE = "https://cdn.jsdelivr.net/npm/phonon-tts@0.4.0-rc.2/";
-const POCKET_PT_BASE = params.get("ttsmodel") || "../research/tts-ptbr/browser/models/pocket-pt/";
+const safeModelUrl = (raw, fallback) => {
+  if (!raw) return fallback;
+  try {
+    const u = new URL(raw, location.href);
+    if (u.origin === location.origin || (u.protocol === "https:" && u.hostname === "huggingface.co")) return u.href;
+  } catch {}
+  return fallback;
+};
+const POCKET_PT_BASE = safeModelUrl(params.get("ttsmodel"), "../research/tts-ptbr/browser/models/pocket-pt/");
 const KOKORO_VOICES = [
   ["af_heart", "Heart (US)"], ["af_bella", "Bella (US)"], ["am_michael", "Michael (US)"],
   ["bf_emma", "Emma (UK)"], ["bm_george", "George (UK)"],
 ];
-const H2_MODEL = params.get("h2model") || "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_0.gguf";
+const H2_MODEL = safeModelUrl(params.get("h2model"), "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_0.gguf");
 const MOONSHINE = "onnx-community/moonshine-tiny-ONNX";   // English only; 8-bit: 28 MB
 let profile = PROFILES.normal;
 const SYSTEM_PROMPT_EN = "You are a friendly voice assistant. Your replies are spoken aloud, so answer in one or two short, natural sentences. Never use lists, markdown, emojis or code.";
@@ -569,7 +577,8 @@ async function loadPhonon(kind = "phonon") {
     },
   };
   if (isPt) {
-    const base = new URL(POCKET_PT_BASE, location.href).href;
+    const resolved = new URL(POCKET_PT_BASE, location.href).href;
+    const base = resolved.endsWith("/") ? resolved : resolved + "/";
     loadOpts.model = {
       weights: { q8: base + "model.q8.gguf" },
       tokenizer: base + "tokenizer.json",
@@ -586,7 +595,12 @@ async function loadPhonon(kind = "phonon") {
   }
   tts = { phonon: inst, sampleRate: inst.sampleRate, voices: inst.voices || [], device: inst.device, isPt };
   if (tts.voices.length) {
-    $("voice-select").innerHTML = tts.voices.map((v) => `<option value="${v}">${v}</option>`).join("");
+    $("voice-select").replaceChildren(...tts.voices.map((v) => {
+      const opt = document.createElement("option");
+      opt.value = String(v);
+      opt.textContent = String(v);
+      return opt;
+    }));
     $("voice-opt").hidden = false;
   } else {
     $("voice-opt").hidden = true;
@@ -891,12 +905,28 @@ function renderLatency(m) {
     [m.endpointMs, "var(--c-end)"], [m.asrWaitMs, "var(--c-asr)"],
     [m.llmFirstSentenceMs, "var(--c-llm)"], [m.ttsFirstMs, "var(--c-tts)"],
   ];
-  $("lat-bar").innerHTML = parts.map(([v, c]) => `<div style="flex:${Math.max(v || 0, 1)};background:${c}" title="${fmt(v)}"></div>`).join("");
+  $("lat-bar").replaceChildren(...parts.map(([v, c]) => {
+    const div = document.createElement("div");
+    div.style.flex = String(Math.max(v || 0, 1));
+    div.style.background = c;
+    div.title = fmt(v);
+    return div;
+  }));
   const tr = document.createElement("tr");
-  tr.innerHTML = [results.length, `<b>${fmt(m.v2vMs)}</b>`, fmt(m.audioMs), fmt(m.endpointMs),
+  const cells = [results.length, fmt(m.v2vMs), fmt(m.audioMs), fmt(m.endpointMs),
     `${fmt(m.asrMs)} (${Math.round(m.audioMs / m.asrMs)}×)`,
-    fmt(m.llmTtftMs), fmt(m.llmFirstSentenceMs), fmt(m.ttsFirstMs), m.llmTokS ? m.llmTokS.toFixed(1) : "–"]
-    .map((v) => `<td>${v}</td>`).join("");
+    fmt(m.llmTtftMs), fmt(m.llmFirstSentenceMs), fmt(m.ttsFirstMs), m.llmTokS ? m.llmTokS.toFixed(1) : "–"];
+  cells.forEach((v, idx) => {
+    const td = document.createElement("td");
+    if (idx === 1) {
+      const b = document.createElement("b");
+      b.textContent = String(v);
+      td.appendChild(b);
+    } else {
+      td.textContent = String(v);
+    }
+    tr.appendChild(td);
+  });
   $("lat-rows").prepend(tr);
 }
 
@@ -1120,7 +1150,12 @@ function setProfile(key, keepTts = false) {
   const totalMb = Math.max(0, profile.mb - ttsMb[profile.tts] + ttsMb[ttsKind]);
   $("voice-opt").hidden = ttsKind !== "kokoro";
   if (ttsKind === "kokoro") {
-    $("voice-select").innerHTML = KOKORO_VOICES.map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
+    $("voice-select").replaceChildren(...KOKORO_VOICES.map(([v, l]) => {
+      const opt = document.createElement("option");
+      opt.value = v;
+      opt.textContent = l;
+      return opt;
+    }));
   }
   $("btn-load").textContent = `Load models (~${totalMb} MB, cached after the first visit)`;
   const small = profile.asr === "moonshine";

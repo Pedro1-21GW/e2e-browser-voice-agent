@@ -70,6 +70,14 @@ const H2_PAGES = [
   ["06-prior-work", "6 · Prior work"],
 ];
 
+// The Brazilian Portuguese TTS evaluation has its own wiki too.
+const TTS = "research/tts-ptbr/wiki/";
+const TTS_PAGES = [
+  ["Home", "TTS evaluation wiki"], ["01-how-to-judge-a-voice", "1 · Judging a voice"], ["02-the-contenders", "2 · Contenders"],
+  ["03-intelligibility", "3 · Intelligibility"], ["04-mos-estimators", "4 · MOS estimators"],
+  ["05-speed-and-the-browser", "5 · Speed"], ["06-method-and-pitfalls", "6 · Method"],
+];
+
 const q = new URLSearchParams(location.search);
 const safe = (path) => /^[\w./-]+\.md$/.test(path) && !path.includes("..");
 let docPath = q.get("doc");
@@ -78,9 +86,10 @@ if (!docPath || !safe(docPath)) {
   docPath = `wiki/${p}.md`;
 }
 const pageId = docPath.startsWith("wiki/") ? docPath.slice(5, -3) : null;
-const h2Id = docPath.startsWith(H2) && !docPath.slice(H2.length).includes("/") ? docPath.slice(H2.length, -3) : null;
-const LIST = h2Id ? H2_PAGES : PAGES, current = h2Id ?? pageId;
-const href = (id) => h2Id ? `?doc=${H2}${id}.md` : `?p=${id}`;
+const sub = (base) => docPath.startsWith(base) && !docPath.slice(base.length).includes("/") ? docPath.slice(base.length, -3) : null;
+const h2Id = sub(H2), ttsId = sub(TTS);
+const LIST = h2Id ? H2_PAGES : ttsId ? TTS_PAGES : PAGES, current = h2Id ?? ttsId ?? pageId;
+const href = (id) => h2Id ? `?doc=${H2}${id}.md` : ttsId ? `?doc=${TTS}${id}.md` : `?p=${id}`;
 
 document.getElementById("pages").innerHTML = LIST.map(([id, label]) =>
   `<li><a href="${href(id)}"${id === current ? ' aria-current="page"' : ""}>${label}</a></li>`).join("");
@@ -96,15 +105,36 @@ function route(href) {
   return `${REPO}/blob/main/${path}`;                                    // code and data files: view on GitHub
 }
 
+function sanitizeHtml(html) {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  doc.body.querySelectorAll("script, iframe, object, embed, style, form, base, meta, link, template, svg, math").forEach((el) => el.remove());
+  for (const el of doc.body.querySelectorAll("*")) {
+    for (const attr of [...el.attributes]) {
+      const name = attr.name.toLowerCase();
+      const val = attr.value.trim();
+      if (name.startsWith("on") || name === "srcdoc") el.removeAttribute(attr.name);
+      else if ((name === "href" || name === "src" || name === "xlink:href") && /^(?:javascript|vbscript|data):/i.test(val)) {
+        el.removeAttribute(attr.name);
+      }
+    }
+  }
+  return [...doc.body.childNodes];
+}
+
 try {
   const res = await fetch("../" + docPath);
   if (!res.ok) throw new Error(res.status);
   const article = document.getElementById("doc");
-  article.innerHTML = marked.parse(await res.text());
+  article.replaceChildren(...sanitizeHtml(marked.parse(await res.text())));
   article.querySelectorAll("a[href]").forEach((a) => { a.href = route(a.getAttribute("href")); });
+  // Images: relative to the Markdown file, served from the site.
+  article.querySelectorAll("img[src]").forEach((img) => {
+    const src = img.getAttribute("src");
+    if (!/^(https?:|data:)/.test(src)) img.src = "../" + new URL(src, "https://repo.local/" + docPath).pathname.slice(1);
+  });
   const h1 = article.querySelector("h1");
   document.title = (h1 ? h1.textContent + " · " : "") + "Voice Agent Wiki";
-  document.getElementById("crumb").textContent = pageId ? "Wiki" : h2Id ? "Hypo 2 wiki" : docPath.split("/")[0];
+  document.getElementById("crumb").textContent = pageId ? "Wiki" : h2Id ? "Hypo 2 wiki" : ttsId ? "TTS evaluation wiki" : docPath.split("/")[0];
   if (current) {
     const i = LIST.findIndex(([id]) => id === current);
     const prev = LIST[i - 1], next = LIST[i + 1];
@@ -112,7 +142,16 @@ try {
       (prev ? `<a href="${href(prev[0])}">← ${prev[1]}</a>` : "<span></span>") + (next ? `<a href="${href(next[0])}">${next[1]} →</a>` : "");
   }
 } catch (e) {
-  document.getElementById("doc").innerHTML = `<p>Couldn't load <code>${docPath}</code>. <a href="${REPO}/blob/main/${docPath}">Read it on GitHub</a>.</p>`;
+  const p = document.createElement("p");
+  p.append("Couldn't load ");
+  const code = document.createElement("code");
+  code.textContent = docPath;
+  p.append(code, ". ");
+  const a = document.createElement("a");
+  a.href = `${REPO}/blob/main/${docPath}`;
+  a.textContent = "Read it on GitHub";
+  p.append(a, ".");
+  document.getElementById("doc").replaceChildren(p);
 }
 </script>
 </body>
