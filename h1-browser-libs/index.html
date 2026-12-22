@@ -120,6 +120,7 @@
         <option value="superlite">Super-lite (~170 MB, CPU only, English)</option>
         <option value="h2">Experimental · Hypo 2 engine, GPU (~700 MB): our own LLM + Phonon streaming TTS</option>
         <option value="h2cpu">Experimental · Hypo 2 engine, CPU only (~460 MB, English): our own LLM engine</option>
+        <option value="ptbr">Experimental · PT-BR &lt;1s (GPU): Nemotron streaming + Smart Turn v3 + H2 LLM + Pocket PT-BR</option>
       </select>
     </label>
     <label class="opt" id="llm-opt">Language model
@@ -131,7 +132,8 @@
     </label>
     <label class="opt" id="tts-opt">Voice engine
       <select id="tts-select">
-        <option value="phonon">Phonon 31M (streaming · ~65 MB, CPU)</option>
+        <option value="phonon">Phonon 31M (streaming · ~65 MB, CPU, EN)</option>
+        <option value="pocket-pt">Pocket TTS PT-BR (streaming · ~110 MB, CPU, PT-BR)</option>
         <option value="kokoro">Kokoro 82M (~325 MB, GPU)</option>
         <option value="system">Built-in voice (0 MB)</option>
       </select>
@@ -232,8 +234,13 @@ const PROFILES = {
   // 80 ms chunks so the GPU stays free for ASR + LLM.
   h2: { asr: "parakeet", llm: "h2", tts: "phonon", mb: 700 },
   h2cpu: { asr: "moonshine", llm: "h2", tts: "system", mb: 460, cpu: true },
+  // Brazilian Portuguese <1s stack: cache-aware streaming Nemotron 3.5 PT-BR + Smart Turn v3 + H2 LLM + Pocket TTS PT-BR.
+  ptbr: { asr: "nemotron-ptbr", llm: "h2", tts: "pocket-pt", lang: "pt", smartTurn: true, mb: 1250 },
 };
 const PHONON_BASE = "https://cdn.jsdelivr.net/npm/phonon-tts@0.9.0/";
+// phonon-tts@0.4.0-rc.2 includes the WebGPU kernels for Kyutai Pocket TTS (d_model=1024, tanh GELU → 4.4× RT on GTX 1050).
+const POCKET_PHONON_BASE = "https://cdn.jsdelivr.net/npm/phonon-tts@0.4.0-rc.2/";
+const POCKET_PT_BASE = params.get("ttsmodel") || "../research/tts-ptbr/browser/models/pocket-pt/";
 const KOKORO_VOICES = [
   ["af_heart", "Heart (US)"], ["af_bella", "Bella (US)"], ["am_michael", "Michael (US)"],
   ["bf_emma", "Emma (UK)"], ["bm_george", "George (UK)"],
@@ -241,8 +248,11 @@ const KOKORO_VOICES = [
 const H2_MODEL = params.get("h2model") || "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_0.gguf";
 const MOONSHINE = "onnx-community/moonshine-tiny-ONNX";   // English only; 8-bit: 28 MB
 let profile = PROFILES.normal;
-const SYSTEM_PROMPT = "You are a friendly voice assistant. Your replies are spoken aloud, so answer in one or two short, natural sentences. Never use lists, markdown, emojis or code.";
-const ENDPOINT_MS = Number(params.get("endpoint") || 500);   // silence needed to end a turn
+const SYSTEM_PROMPT_EN = "You are a friendly voice assistant. Your replies are spoken aloud, so answer in one or two short, natural sentences. Never use lists, markdown, emojis or code.";
+const SYSTEM_PROMPT_PT = "Você é um assistente de voz brasileiro simpático. Suas respostas são faladas em voz alta, então responda sempre em português do Brasil em uma ou duas frases curtas e naturais. Nunca use listas, markdown, emojis ou código.";
+const systemPrompt = () => (profile.lang === "pt" || params.get("lang") === "pt") ? SYSTEM_PROMPT_PT : SYSTEM_PROMPT_EN;
+const ENDPOINT_MS = Number(params.get("endpoint") || 500);   // silence needed to end a turn (without Smart Turn)
+const MAX_ENDPOINT_MS = Number(params.get("maxendpoint") || 900);   // hard cap when Smart Turn says incomplete
 const FRAME = 512, CTX = 64, SR = 16000, FRAME_MS = FRAME / SR * 1000;
 const BLANK = 8192, VOCAB_SIZE = 8193, MAX_TOKENS_PER_STEP = 10;
 
@@ -294,10 +304,28 @@ async function fetchCached(url, expected, onProgress) {
   return bytes;
 }
 
-// ---------- speech to text: Parakeet TDT with a hand-written greedy decoder ----------
+// ---------- speech to text: Parakeet TDT, Moonshine, or cache-aware Nemotron 3.5 PT-BR ----------
 const asr = {};
+let smartTurn = null;
+// ONNX Runtime Web cannot run two sessions concurrently on the same runtime instance without corrupting WASM memory.
+let ortGpuLock = Promise.resolve();
+const runOrtGpu = (fn) => {
+  const p = ortGpuLock.then(fn, fn);
+  ortGpuLock = p.catch(() => {});
+  return p;
+};
+async function maybeLoadSmartTurn() {
+  if (!(profile.smartTurn || params.get("turn") === "smart")) return;
+  const { loadSmartTurn } = await import("./smart-turn.js");
+  setStage("st-asr", { text: "loading Smart Turn v3…" });
+  smartTurn = await loadSmartTurn(ortGpu, {
+    serialize: runOrtGpu,
+    onProgress: (a, b) => setStage("st-asr", { pct: a / b * 100, text: `Smart Turn ${Math.round(a / 1e6)} / ${Math.round(b / 1e6)} MB` }),
+  });
+}
 async function loadASR() {
-  if (profile.asr === "moonshine") return loadMoonshine();
+  if (profile.asr === "moonshine") { await loadMoonshine(); return maybeLoadSmartTurn(); }
+  if (profile.asr === "nemotron-ptbr") { await loadNemotron(); return maybeLoadSmartTurn(); }
   asr.vort = ort;
   const total = Object.values(ASR_FILES).reduce((a, f) => a + f.size, 0);
   const done = {};
@@ -331,6 +359,24 @@ async function loadASR() {
     const i = line.lastIndexOf(" ");
     if (i > 0) asr.vocab[Number(line.slice(i + 1))] = line.slice(0, i).replaceAll("▁", " ");
   }
+  await maybeLoadSmartTurn();
+}
+
+// Cache-aware native streaming PT-BR ASR (ottema/nemotron-3.5-asr-ptbr-onnx-int4): encoder on WebGPU, decoder/joint on CPU.
+async function loadNemotron() {
+  const v = ASR_FILES.vad;
+  const vad = await fetchCached(v.url, v.size, () => {});
+  // Keep Silero VAD on the plain WASM runtime so 32 ms VAD frames never collide with Nemotron's ortGpu sessions.
+  asr.vort = ort;
+  asr.vad = await ort.InferenceSession.create(vad, { executionProviders: ["wasm"], graphOptimizationLevel: "all" });
+  const { loadNemotronPTBR } = await import("./nemotron-ptbr.js");
+  asr.nemotron = await loadNemotronPTBR(ortGpu, {
+    forceCpu: params.get("asr") === "wasm",
+    serialize: runOrtGpu,
+    onProgress: (a, b, label) => setStage("st-asr", { pct: b ? a / b * 100 : 0, text: `${label} (${Math.round(a / 1e6)} / ${Math.round(b / 1e6)} MB)` }),
+  });
+  asr.device = asr.nemotron.device;
+  $("st-asr").querySelector(".dev").textContent = asr.device === "webgpu" ? "GPU + CPU (streaming)" : "CPU (streaming)";
 }
 
 // Lite versions: Moonshine tiny (English only, 28 MB in 8-bit) on the CPU through Transformers.js, which the
@@ -357,6 +403,7 @@ async function loadMoonshine() {
 }
 
 async function transcribe(wav) {
+  if (asr.nemotron) return asr.nemotron.transcribe(wav);
   if (asr.moonshine) {
     // One model run at a time: a speculative transcription can still be running when the next one starts.
     const t0 = now();
@@ -454,13 +501,13 @@ async function loadH2LLM(adapter) {
 let tts, kokoro, activeSpeakerCancel = null;
 function selectedTTS() {
   const q = params.get("tts");
-  if (q === "phonon" || q === "kokoro" || q === "system") return q;
+  if (q === "phonon" || q === "pocket-pt" || q === "kokoro" || q === "system") return q;
   return $("tts-select").value || profile.tts;
 }
 async function loadTTS() {
   const kind = selectedTTS();
   if (kind === "system") return useSystemVoice();
-  if (kind === "phonon") return loadPhonon();
+  if (kind === "phonon" || kind === "pocket-pt") return loadPhonon(kind);
   // Kokoro on the CPU is slower than real time on many laptops, so prefer the GPU.
   // Use fp16 on GPUs that support shader-f16 (halves memory & download), fp32 otherwise (8-bit is slower on GPU/WASM).
   const adapter = navigator.gpu && await navigator.gpu.requestAdapter().catch(() => null);
@@ -487,50 +534,65 @@ async function loadTTS() {
   return { device, dtype };
 }
 
-// Gradium Phonon 31M: causal transformer + 1-step flow matching + Mimi decoder in a Web Worker (~65 MB Q8 GGUF).
-// Streams 80 ms PCM chunks on the CPU via WebAssembly SIMD, leaving the GPU completely free for ASR + LLM.
-async function loadPhonon() {
-  const { PhononTTS } = await import(PHONON_BASE + "index.js");
+// Gradium Phonon / Kyutai Pocket TTS PT-BR via phonon-tts in a Web Worker (Q8 GGUF, 80 ms streaming PCM chunks).
+// Runs on the CPU via WebAssembly SIMD (1 thread for CDN/no-COOP), leaving the GPU completely free for ASR + LLM.
+async function loadPhonon(kind = "phonon") {
+  const isPt = kind === "pocket-pt";
+  const pkgBase = isPt ? POCKET_PHONON_BASE : PHONON_BASE;
+  const { PhononTTS } = await import(pkgBase + "index.js");
   // Browsers block cross-origin Worker URLs, so a tiny same-origin module blob imports the CDN worker.
-  const workerUrl = URL.createObjectURL(new Blob([`import "${PHONON_BASE}worker.js";`], { type: "text/javascript" }));
-  const device = params.get("ttsdev") || "cpu";
+  const workerUrl = URL.createObjectURL(new Blob([`import "${pkgBase}worker.js";`], { type: "text/javascript" }));
+  const hasGPU = navigator.gpu && await navigator.gpu.requestAdapter().catch(() => null);
+  // Phonon 31M runs ~3× real-time on 1 CPU thread; Pocket TTS PT-BR (100M) runs 4.4× real-time on WebGPU (vs 0.35× on 1 CPU thread).
+  const device = params.get("ttsdev") || (isPt && hasGPU ? "webgpu" : "cpu");
   const threads = device === "cpu" ? Number(params.get("ttsthreads") || 1) : 1;
-  $("st-tts").querySelector(".dev").textContent = device === "webgpu" ? "GPU (Phonon)" : "CPU (Phonon)";
-  $("tts-name").textContent = "Phonon 31M";
-  $("tts-det").textContent = "q8 GGUF · ~65 MB · 80 ms streaming";
+  $("st-tts").querySelector(".dev").textContent = device === "webgpu" ? `GPU (${isPt ? "Pocket PT-BR" : "Phonon"})` : `CPU (${isPt ? "Pocket PT-BR" : "Phonon"})`;
+  $("tts-name").textContent = isPt ? "Pocket TTS PT-BR" : "Phonon 31M";
+  $("tts-det").textContent = isPt ? "q8 GGUF · ~110 MB · PT-BR streaming" : "q8 GGUF · ~65 MB · 80 ms streaming";
   const files = {};
+  const loadOpts = {
+    lang: isPt ? "pt" : "en",
+    quant: "q8",
+    device,
+    threads,
+    workerUrl,
+    wasmUrl: pkgBase + "wasm/phonon_tts_bg.wasm",
+    simdWasmUrl: pkgBase + "wasm/phonon_tts_simd_bg.wasm",
+    threadsWasmUrl: pkgBase + "wasm-threads/phonon_tts_bg.wasm",
+    threadsSimdWasmUrl: pkgBase + "wasm-threads/phonon_tts_simd_bg.wasm",
+    onProgress: ({ file, loaded, total }) => {
+      if (total) {
+        files[file] = [loaded, total];
+        const [a, b] = Object.values(files).reduce(([x, y], [l, t]) => [x + l, y + t], [0, 0]);
+        setStage("st-tts", { pct: a / b * 100, text: `downloading ${Math.round(a / 1e6)} / ${Math.round(b / 1e6)} MB` });
+      }
+    },
+  };
+  if (isPt) {
+    const base = new URL(POCKET_PT_BASE, location.href).href;
+    loadOpts.model = {
+      weights: { q8: base + "model.q8.gguf" },
+      tokenizer: base + "tokenizer.json",
+      config: base + "config.json",
+      voices: { rafael: base + "embeddings/rafael.safetensors" },
+      defaultVoice: "rafael",
+    };
+  }
   let inst;
   try {
-    inst = await PhononTTS.load({
-      lang: "en",
-      quant: "q8",
-      device,
-      threads,
-      workerUrl,
-      wasmUrl: PHONON_BASE + "wasm/phonon_tts_bg.wasm",
-      simdWasmUrl: PHONON_BASE + "wasm/phonon_tts_simd_bg.wasm",
-      threadsWasmUrl: PHONON_BASE + "wasm-threads/phonon_tts_bg.wasm",
-      threadsSimdWasmUrl: PHONON_BASE + "wasm-threads/phonon_tts_simd_bg.wasm",
-      onProgress: ({ file, loaded, total }) => {
-        if (total) {
-          files[file] = [loaded, total];
-          const [a, b] = Object.values(files).reduce(([x, y], [l, t]) => [x + l, y + t], [0, 0]);
-          setStage("st-tts", { pct: a / b * 100, text: `downloading ${Math.round(a / 1e6)} / ${Math.round(b / 1e6)} MB` });
-        }
-      },
-    });
+    inst = await PhononTTS.load(loadOpts);
   } finally {
     URL.revokeObjectURL(workerUrl);
   }
-  tts = { phonon: inst, sampleRate: inst.sampleRate, voices: inst.voices || [], device: inst.device };
+  tts = { phonon: inst, sampleRate: inst.sampleRate, voices: inst.voices || [], device: inst.device, isPt };
   if (tts.voices.length) {
     $("voice-select").innerHTML = tts.voices.map((v) => `<option value="${v}">${v}</option>`).join("");
     $("voice-opt").hidden = false;
   } else {
     $("voice-opt").hidden = true;
   }
-  $("st-tts").querySelector(".dev").textContent = `${inst.device === "webgpu" ? "GPU" : "CPU"} (Phonon ${inst.threads}t)`;
-  return { device: `${inst.device} (phonon, ${inst.threads}t)`, dtype: "q8" };
+  $("st-tts").querySelector(".dev").textContent = `${inst.device === "webgpu" ? "GPU" : "CPU"} (${isPt ? "Pocket PT-BR" : "Phonon"} ${inst.threads}t)`;
+  return { device: `${inst.device} (${isPt ? "pocket-pt" : "phonon"}, ${inst.threads}t)`, dtype: "q8" };
 }
 
 // The device's own speech synthesis: nothing to download, and fast on any phone. Local voices are preferred,
@@ -561,8 +623,8 @@ function startSpeaker(id, onAudible) {
     const ac = new AbortController();
     activeSpeakerCancel = () => ac.abort();
     const voice = tts.voices.length ? $("voice-select").value : undefined;
-    // Pre-buffer 3 × 80 ms chunks (~240 ms) before starting playback so micro-jitter never causes audible cuts.
-    const PREBUF_CHUNKS = 3;
+    // Pre-buffer 3 × 80 ms chunks on 1-thread CPU, or 2 × 80 ms (~36 ms build time) on WebGPU (>4× RT) for 0 underruns.
+    const PREBUF_CHUNKS = tts.device === "webgpu" ? 2 : 3;
     let buf = "", chain = Promise.resolve(), closed, firstDoneResolve, firstScheduled = false;
     let started = false, prebuf = [];
     const finished = new Promise((r) => (closed = r));
@@ -774,7 +836,7 @@ async function handleUtterance(wav, speechEndAt, endpointMs, asrPromise = null) 
     if (llm.h2) {
       // Our engine streams text pieces (one per token) and keeps the conversation's KV cache between turns, so it
       // gets a longer history (a sliding window would change the prompt's start and force a full recompute).
-      const msgs = [{ role: "system", content: SYSTEM_PROMPT }, ...history.slice(-40)];
+      const msgs = [{ role: "system", content: systemPrompt() }, ...history.slice(-40)];
       const ac = new AbortController();
       stopper = { interrupt: () => ac.abort() };
       let waited = false;
@@ -792,7 +854,7 @@ async function handleUtterance(wav, speechEndAt, endpointMs, asrPromise = null) 
         }
       }
     } else {
-      const msgs = [{ role: "system", content: SYSTEM_PROMPT }, ...history.slice(-6)];
+      const msgs = [{ role: "system", content: systemPrompt() }, ...history.slice(-6)];
       stopper = new InterruptableStoppingCriteria();
       const streamer = new TextStreamer(llm.tokenizer, {
         skip_prompt: true, skip_special_tokens: true, callback_function: onText, token_callback_function: () => { nTok++; },
@@ -841,7 +903,9 @@ function renderLatency(m) {
 // ---------- microphone + voice activity detection ----------
 let micCtx, micStream, listening = false;
 let vadState, vadContext, vadInput, vadInputTensor, vadSrTensor, speaking = false, silent = 0, voiced = 0, utter = [], preRoll = [], lastVoiceAt = 0, spec = null;
-const SPEC_MS = Number(params.get("spec") ?? 160);   // pause length that triggers a speculative transcription
+let streamPrefix = [], smartTurnChecks = 0, smartTurnBusy = false;
+const SPEC_MS = Number(params.get("spec") ?? 160);   // pause length that triggers speculative ASR
+const SMART_TURN_FIRST_MS = Number(params.get("turnms") ?? 224);   // trailing silence before 1st Smart Turn check
 function resetVad() {
   vadState = new asr.vort.Tensor("float32", new Float32Array(2 * 128), [2, 1, 128]);
   vadContext = new Float32Array(CTX);
@@ -850,7 +914,9 @@ function resetVad() {
     vadInputTensor = new asr.vort.Tensor("float32", vadInput, [1, CTX + FRAME]);
     vadSrTensor = new asr.vort.Tensor("int64", BigInt64Array.of(16000n), []);
   }
+  asr.nemotron?.cancelStream();
   speaking = false; silent = 0; voiced = 0; utter = []; preRoll = []; spec = null;
+  streamPrefix = []; smartTurnChecks = 0; smartTurnBusy = false;
 }
 async function vadProb(frame) {
   vadInput.set(vadContext); vadInput.set(frame, CTX);
@@ -858,6 +924,17 @@ async function vadProb(frame) {
   const r = await asr.vad.run({ input: vadInputTensor, state: vadState, sr: vadSrTensor });
   vadState = r.stateN;
   return r.output.data[0];
+}
+function finishUtterance(speechEndAt, endpointMs) {
+  const s = spec, frames = utter.slice(0, utter.length - Math.max(0, silent - 4));   // keep ~130 ms of trailing silence
+  const wasVoiced = voiced, prefixes = streamPrefix;
+  speaking = false; utter = []; preRoll = []; spec = null; streamPrefix = []; smartTurnChecks = 0; smartTurnBusy = false;
+  if (wasVoiced < 6) { asr.nemotron?.cancelStream(); setStatus("listening", "Listening"); return; }   // ignore clicks and coughs
+  let asrP = asr.nemotron ? (s ? s.promise : asr.nemotron.flushStream()) : s?.promise;
+  if (asrP && prefixes.length) {
+    asrP = asrP.then((r) => ({ ...r, text: [...prefixes, r.text].filter(Boolean).join(" ") }));
+  }
+  handleUtterance(s ? s.wav : toWav(frames), speechEndAt, endpointMs, asrP);
 }
 let queue = Promise.resolve();
 function onFrame(frame) { queue = queue.then(() => processFrame(frame)).catch(showError); }
@@ -871,35 +948,69 @@ async function processFrame(frame) {
     preRoll.push(frame); if (preRoll.length > 10) preRoll.shift();
     if (p >= 0.5) {
       speaking = true; utter = [...preRoll]; silent = 0; voiced = 1; lastVoiceAt = now();
+      streamPrefix = []; smartTurnChecks = 0; smartTurnBusy = false;
       if (busy && !audible) cancelForContinuation();
       else if (busy && canBarge) { turn++; stopper?.interrupt(); stopPlayback(); current = null; busy = false; }
-      setStatus("hearing", "Hearing you…");
+      if (asr.nemotron) {
+        asr.nemotron.startStream((partial) => { if (speaking && partial) setStatus("hearing", `Ouvindo: ${partial}`); });
+        for (const f of preRoll) asr.nemotron.pushAudio(f);
+      }
+      setStatus("hearing", profile.lang === "pt" ? "Ouvindo…" : "Hearing you…");
     }
     return;
   }
   utter.push(frame);
-  if (p < 0.35) silent++; else { silent = 0; voiced++; lastVoiceAt = now(); spec = null; }
-  // Speculative transcription: start on a short pause, keep it only if the pause becomes the end of the turn.
-  if (SPEC_MS > 0 && !spec && voiced >= 6 && silent * FRAME_MS >= SPEC_MS) {
+  if (p < 0.35) {
+    silent++;
+  } else {
+    // If voice resumed after a speculative Nemotron flush, preserve its text and start a fresh stream for the continuation.
+    if (asr.nemotron && spec) {
+      const prev = spec; spec = null;
+      const myPrefixes = streamPrefix;
+      prev.promise.then((r) => { if (r?.text) myPrefixes.push(r.text); }).catch(() => {});
+      asr.nemotron.startStream((partial) => {
+        if (speaking && partial) setStatus("hearing", `Ouvindo: ${[...myPrefixes, partial].filter(Boolean).join(" ")}`);
+      });
+    } else {
+      spec = null;
+    }
+    silent = 0; voiced++; lastVoiceAt = now(); smartTurnChecks = 0;
+  }
+  // Stop pushing dead silence into streaming ASR after ~128 ms so it never triggers an extra 560 ms silence chunk.
+  if (asr.nemotron && silent <= 4 && !spec) asr.nemotron.pushAudio(frame);
+  const silentMs = silent * FRAME_MS;
+  // Speculative end-of-utterance ASR + H2 LLM prefill during the silence wait:
+  // - Streaming Nemotron: flush the final <560 ms tail at 128 ms (4 frames) so both ASR and LLM prefill finish BEFORE endpointing!
+  // - Offline Parakeet/Moonshine: start speculative transcribe at SPEC_MS (160 ms).
+  if (SPEC_MS > 0 && !spec && voiced >= 6 && (asr.nemotron ? silent >= 4 : silentMs >= SPEC_MS)) {
     const wav = toWav(utter.slice(0, utter.length - Math.max(0, silent - 4)));
-    const s = { wav, promise: transcribe(wav) };
+    const s = { wav, promise: asr.nemotron ? asr.nemotron.flushStream() : transcribe(wav) };
     spec = s;
-    // Once speculative ASR finishes during the silence wait, prefill our H2 LLM KV cache right away.
-    // If the user resumes speaking, llm.feed() automatically rolls back to the shared history prefix.
+    const myPrefixes = streamPrefix;
     s.promise.then((r) => {
       if (spec !== s || !llm?.h2 || !r?.text || busy) return;
-      const text = [carry?.text, r.text].filter(Boolean).join(" ");
+      const text = [carry?.text, ...myPrefixes, r.text].filter(Boolean).join(" ");
       if (!text) return;
-      const msgs = [{ role: "system", content: SYSTEM_PROMPT }, ...history.slice(-40), { role: "user", content: text }];
+      const msgs = [{ role: "system", content: systemPrompt() }, ...history.slice(-40), { role: "user", content: text }];
       llm.prefill(msgs, { maxTokens: 120 }).catch(() => {});
     }).catch(() => {});
   }
-  if (silent * FRAME_MS >= ENDPOINT_MS) {
-    const endpointMs = now() - lastVoiceAt;
-    const s = spec, frames = utter.slice(0, utter.length - Math.max(0, silent - 4));   // keep ~130 ms of trailing silence
-    speaking = false; utter = []; preRoll = []; spec = null;
-    if (voiced < 6) { setStatus("listening", "Listening"); return; }   // ignore clicks and coughs
-    handleUtterance(s ? s.wav : toWav(frames), lastVoiceAt, endpointMs, s?.promise);
+  // Semantic endpointing with Smart Turn v3 (~75 ms on WebGPU): close complete turns quickly (~280 ms) while waiting longer on mid-sentence pauses.
+  if (smartTurn && !smartTurnBusy && voiced >= 6 && ((smartTurnChecks === 0 && silentMs >= SMART_TURN_FIRST_MS) || (smartTurnChecks === 1 && silentMs >= 416))) {
+    smartTurnChecks++; smartTurnBusy = true;
+    const snapVoiceAt = lastVoiceAt;
+    const wav = toWav(utter);
+    const res = await smartTurn.predict(wav);
+    smartTurnBusy = false;
+    if (!speaking || lastVoiceAt !== snapVoiceAt) return;   // speaker resumed while Smart Turn ran
+    if (res.complete) {
+      finishUtterance(lastVoiceAt, now() - lastVoiceAt);
+      return;
+    }
+  }
+  const hardLimit = smartTurn ? MAX_ENDPOINT_MS : ENDPOINT_MS;
+  if (silentMs >= hardLimit) {
+    finishUtterance(lastVoiceAt, now() - lastVoiceAt);
   }
 }
 function toWav(frames) {
@@ -974,36 +1085,38 @@ async function load() {
   setStatus("loading", "Warming up…");
   const w0 = now();
   await transcribe(new Float32Array(SR));
-  await transcribe(new Float32Array(3 * SR));
+  if (!asr.nemotron) await transcribe(new Float32Array(3 * SR));
   resetVad(); await vadProb(new Float32Array(FRAME));
-  if (llm.h2) { for await (const _ of llm.chat([{ role: "system", content: SYSTEM_PROMPT }, { role: "user", content: "Hi" }], { maxTokens: 4 })) { /* warm-up */ } }
-  else await llm([{ role: "user", content: "Hi" }], { max_new_tokens: 4, do_sample: false });
-  if (tts.phonon) { for await (const _ of tts.phonon.stream("Hello.")) { /* warm-up */ } }
+  const warmUser = profile.lang === "pt" ? "Oi" : "Hi";
+  if (llm.h2) { for await (const _ of llm.chat([{ role: "system", content: systemPrompt() }, { role: "user", content: warmUser }], { maxTokens: 4 })) { /* warm-up */ } }
+  else await llm([{ role: "user", content: warmUser }], { max_new_tokens: 4, do_sample: false });
+  if (tts.phonon) { for await (const _ of tts.phonon.stream(profile.lang === "pt" ? "Olá." : "Hello.")) { /* warm-up */ } }
   else if (!tts.system) await tts.generate("Hello there.", { voice: $("voice-select").value });
   const warmMs = now() - w0;
 
   $("env-note").textContent = `Loaded in ${fmt(loadMs)}, warmed up in ${fmt(warmMs)} · ` +
     `${self.crossOriginIsolated ? `multithreaded CPU (${ort.env.wasm.numThreads} threads)` : "single-threaded CPU"} · ` +
-    `STT ${asr.moonshine ? "(Moonshine)" : "encoder"} on ${asr.device} · LLM on ${llmInfo.device} (${llmInfo.dtype}) · TTS on ${ttsInfo.device} (${ttsInfo.dtype})`;
+    `STT ${asr.nemotron ? "(Nemotron PT-BR streaming)" : asr.moonshine ? "(Moonshine)" : "encoder"} on ${asr.device}` +
+    `${smartTurn ? " + Smart Turn v3" : ""} · LLM on ${llmInfo.device} (${llmInfo.dtype}) · TTS on ${ttsInfo.device} (${ttsInfo.dtype})`;
   $("btn-talk").disabled = false; $("btn-test").disabled = false;
   $("btn-load").textContent = "Models loaded";
   if (profile === PROFILES.normal && asr.device === "wasm") $("env-note").textContent += " · No WebGPU in this browser, so everything runs on the CPU: expect 10–20 s per reply. Super-lite is much faster here.";
   setStatus("idle", "Ready");
-  return { profile: $("profile-select").value, loadMs, warmMs, isolated: self.crossOriginIsolated, threads: ort.env.wasm.numThreads, asr: asr.device, llm: llmInfo, tts: ttsInfo };
+  return { profile: $("profile-select").value, loadMs, warmMs, isolated: self.crossOriginIsolated, threads: ort.env.wasm.numThreads, asr: asr.device, smartTurn: smartTurn ? { dev: smartTurn.device, fastMel: smartTurn.fastMel, featMs: Math.round(smartTurn.warm.featMs), runMs: Math.round(smartTurn.warm.runMs), totalMs: Math.round(smartTurn.warm.ms), raw: +smartTurn.warm.raw.toFixed(3) } : false, llm: llmInfo, tts: ttsInfo };
 }
 
 // ---------- version picker ----------
 // Default: Normal on a computer with WebGPU, Lite on a phone with WebGPU, Super-lite without WebGPU.
-// ?profile=normal|lite|superlite overrides it.
+// ?profile=normal|lite|superlite|h2|h2cpu|ptbr overrides it.
 function setProfile(key, keepTts = false) {
   profile = PROFILES[key];
   $("profile-select").value = key;
   $("llm-opt").hidden = key !== "normal";
   const qTts = params.get("tts");
-  const ttsKind = (qTts === "phonon" || qTts === "kokoro" || qTts === "system")
+  const ttsKind = (qTts === "phonon" || qTts === "pocket-pt" || qTts === "kokoro" || qTts === "system")
     ? qTts : (keepTts ? $("tts-select").value : profile.tts);
   $("tts-select").value = ttsKind;
-  const ttsMb = { phonon: 65, kokoro: 325, system: 0 };
+  const ttsMb = { phonon: 65, "pocket-pt": 110, kokoro: 325, system: 0 };
   const totalMb = Math.max(0, profile.mb - ttsMb[profile.tts] + ttsMb[ttsKind]);
   $("voice-opt").hidden = ttsKind !== "kokoro";
   if (ttsKind === "kokoro") {
@@ -1011,9 +1124,10 @@ function setProfile(key, keepTts = false) {
   }
   $("btn-load").textContent = `Load models (~${totalMb} MB, cached after the first visit)`;
   const small = profile.asr === "moonshine";
-  $("asr-name").textContent = small ? "Moonshine tiny" : "Parakeet TDT 0.6B v3 (Redux)";
-  $("asr-det").textContent = small ? "8-bit · 28 MB · English only" : "ternary encoder, 2-bit ONNX · 208 MB";
-  $("st-asr").querySelector(".dev").textContent = small ? "CPU" : "GPU + CPU";
+  const nemo = profile.asr === "nemotron-ptbr";
+  $("asr-name").textContent = nemo ? "Nemotron 3.5 PT-BR + Smart Turn v3" : small ? "Moonshine tiny" : "Parakeet TDT 0.6B v3 (Redux)";
+  $("asr-det").textContent = nemo ? "cache-aware streaming INT4 · ~700 MB · PT-BR" : small ? "8-bit · 28 MB · English only" : "ternary encoder, 2-bit ONNX · 208 MB";
+  $("st-asr").querySelector(".dev").textContent = nemo ? "GPU + CPU (streaming)" : small ? "CPU" : "GPU + CPU";
   if (profile.llm === "h2") {
     $("llm-name").textContent = "Qwen2.5 0.5B Instruct · our own engine";
     $("llm-det").textContent = "4-bit GGUF · 429 MB · no ML library";
@@ -1024,10 +1138,11 @@ function setProfile(key, keepTts = false) {
     $("llm-det").textContent = key === "superlite" ? `8-bit · ${m.mb} MB` : `4-bit · ~${m.mb} MB`;
     $("st-llm").querySelector(".dev").textContent = key === "superlite" ? "CPU" : "GPU";
   }
-  $("tts-name").textContent = ttsKind === "system" ? "Built-in voice" : ttsKind === "phonon" ? "Phonon 31M" : "Kokoro 82M";
+  $("tts-name").textContent = ttsKind === "system" ? "Built-in voice" : ttsKind === "pocket-pt" ? "Pocket TTS PT-BR" : ttsKind === "phonon" ? "Phonon 31M" : "Kokoro 82M";
   $("tts-det").textContent = ttsKind === "system" ? "the device's own voice · nothing to download"
+    : ttsKind === "pocket-pt" ? "q8 GGUF · ~110 MB · PT-BR streaming"
     : ttsKind === "phonon" ? "q8 GGUF · ~65 MB · 80 ms streaming" : "fp32/fp16 · 163–325 MB";
-  $("st-tts").querySelector(".dev").textContent = ttsKind === "system" ? "device" : ttsKind === "phonon" ? "CPU (Phonon)" : "GPU";
+  $("st-tts").querySelector(".dev").textContent = ttsKind === "system" ? "device" : (ttsKind === "phonon" || ttsKind === "pocket-pt") ? "CPU (streaming)" : "GPU";
 }
 const adapterP = navigator.gpu ? navigator.gpu.requestAdapter().catch(() => null) : Promise.resolve(null);
 setProfile(PROFILES[params.get("profile")] ? params.get("profile") : "normal");
@@ -1052,7 +1167,7 @@ $("btn-talk").onclick = async () => {
 $("btn-test").onclick = async () => { unlockSpeech(); await playCtx.resume(); runClip().catch(showError); };
 
 // Hooks for automated latency tests.
-window.agent = { load, runClip, results, startMic, transcribe, decodeTo16k, setProfile };
+window.agent = { load, runClip, results, startMic, transcribe, decodeTo16k, setProfile, predictTurn: (wav) => smartTurn?.predict(wav) };
 </script>
 </body>
 </html>
